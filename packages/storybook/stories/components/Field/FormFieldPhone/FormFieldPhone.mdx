@@ -6,16 +6,16 @@ import * as stories from './FormFieldPhone.stories';
 # Phone Selection Dropdown
 This field implements the [**FieldDef**](#generic-field-props-fielddef) interface.
 
-- `FormFieldPhone` component is built over [React-Phone-Input-2](https://www.npmjs.com/package/react-phone-input-2) but with SimpleView brand colors. The phone selection dropdown is useful when you want to allow users to enter the information of phone numbers, is conformed with the selection of the country in the dropdown that contains the country flag, and automatically the prefix and number or characters placeholder are showed.
+- `FormFieldPhone` component is built over [react-phone-number-input](https://www.npmjs.com/package/react-phone-number-input) but with SimpleView brand colors. The phone selection dropdown is useful when you want to allow users to enter the information of phone numbers, is conformed with the selection of the country in the dropdown that contains the country flag, and automatically the prefix and number or characters placeholder are showed.
 - [**Playground**](/?path=/docs/formfields-formfieldphone--playground)
 - Data: `string` - String of the selected options
 - inputSettings:
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| **`autoFormat`** | `boolean` | Optional - Phone formatting according to the country selected. |
-| **`country`** | `string` | Optional - Initial country. It must be a country code (e.g., us, mx, etc.). |
-| **`value`** | `string` | Optional - Input state value. |
+| **`country`** | `string` | Optional - Initial country as a two-letter ISO 3166-1 country code (e.g. `"US"`, `"MX"`), in any letter case. Falls back to `"US"` if the code is missing or not supported. |
+| **`international`** | `boolean` | Optional - Format the number internationally, with the country calling code inside the text field. Defaults to `false`. |
+| **`value`** | `string` | Optional - Deprecated. Input state value. |
 
 ### How to use in a form?
 ```ts
@@ -27,8 +27,7 @@ const fields = useMemo(
 				//...all generic field props,
 				type: "phone",
 				inputSettings: {
-					autoFormat: false,
-					country: "mx",
+					country: "MX",
 				}
 			},
 			//...other fields

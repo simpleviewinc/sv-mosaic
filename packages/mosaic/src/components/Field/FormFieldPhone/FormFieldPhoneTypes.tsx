@@ -45,7 +45,9 @@ export interface FormFieldPhoneContextState {
 
 export interface PhoneSelectionInputSettings {
 	/**
-	 * Initial country. It must be a country code (e.g., us, mx, etc.)
+	 * Initial country as a two-letter ISO 3166-1 country code
+	 * (e.g. "US", "MX"), in any letter case. Falls back to "US"
+	 * if the code is missing or not supported.
 	 */
 	country?: string;
 	/**
