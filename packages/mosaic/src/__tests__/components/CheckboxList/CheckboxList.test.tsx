@@ -31,7 +31,12 @@ describe(__dirname, () => {
 	it("should render a checkbox list", async () => {
 		await setup();
 
+		const checkbox = screen.getByRole("checkbox", { name: "Item 1" });
+
 		expect(screen.queryAllByRole("checkbox")).toHaveLength(2);
+		expect(checkbox).toHaveAttribute("aria-label", "Item 1");
+		expect(screen.getByText("Item 1")).toHaveAttribute("aria-hidden", "true");
+		expect(screen.getByText("Item 1").closest("label")).toBeNull();
 	});
 
 	it("should trigger the change handler with the correct parameters", async () => {
@@ -44,7 +49,7 @@ describe(__dirname, () => {
 		const checkboxes = screen.queryAllByRole("checkbox");
 
 		expect(checkboxes).toHaveLength(2);
-		await user.click(checkboxes[0]);
+		await user.click(screen.getByText("Item 1"));
 		expect(onChangeMock).toBeCalled();
 	});
 

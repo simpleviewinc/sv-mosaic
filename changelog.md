@@ -1,5 +1,60 @@
 # sv-mosaic changelog
 
+### 47.0.0 - 11/24/2026
+
+- `Checkbox`
+  - [MOS-1904](https://jira.granicus.com/browse/MOS-1904) **Add aria-hidden="true" to CheckboxIcon decorative spans to fix WCAG SC 1.1.1**
+    - Hides decorative checkbox icons from screen readers, reducing redundant announcements while keeping the checkbox label and state accessible.
+  - [MOS-1906](https://jira.granicus.com/browse/MOS-1906) **Fix Checkbox duplicate screen reader announcement by adding aria-label to input and aria-hidden to visible label text (WCAG SC 4.1.2)**
+    - Reduce repeated checkbox label announcements for screen-reader users while preserving label-click selection and access to checkbox descriptions.
+- `DataView`
+  - [MOS-1907](https://jira.granicus.com/browse/MOS-1907) **DataView: remove aria-label from <td> cells and add scope="col" to <th> headers to fix WCAG SC 1.3.1 duplicate column name announcement**
+    - Reduce repeated column-name announcements in DataView tables and improve the association between cells and their column headings.
+    - **Breaking API change in the current draft: DataViewTd no longer accepts the ariaLabel prop. Consumers using DataViewTd directly must remove this prop and rely on the table's column headings for context.**
+    - **Compatibility change: DataView data cells no longer carry their column name as an aria-label. Update custom selectors that depend on that attribute.**
+  - [MOS-1909](https://jira.granicus.com/browse/MOS-1909) **DataView selection checkboxes have no accessible name and column headers are missing scope attributes (WCAG 4.1.2, 1.3.1)**
+    - Give DataView row-selection and select-all checkboxes accessible names in list and grid views.
+    - Improve the association between table cells and column headings for screen-reader navigation.
+  - [MOS-1912](https://jira.granicus.com/browse/MOS-1912) **DataViewTr: add aria-selected to <tr> when row is checked to fix WCAG SC 4.1.2**
+    - Makes the selected and unselected states of DataView rows available to screen readers when checkbox selection is enabled.
+  - [MOS-1983](https://jira.granicus.com/browse/MOS-1983) **DataView primaryActions: support per-row disabled and tooltip (like show)**
+    - DataView primary actions support row-specific disabled states and tooltip explanations, allowing unavailable actions to remain visible with a reason. Actions hidden for a row do not require that row to provide data used by their disabled or tooltip callbacks. **Optional public API addition:** disabled and tooltip callbacks accept { row }; static boolean disabled values and string or element tooltips remain supported. **Breaking behavior changes:** existing primary-action disabled callbacks and arrays are now evaluated instead of always disabling the action; use disabled: true for unconditional disabling. Grid action callbacks now receive the original row values, matching list view; consumers relying on formatted grid values must apply the desired formatting themselves.
+- `Form`
+  - [MOS-1913](https://jira.granicus.com/browse/MOS-1913) **Form section nav: move focus to target heading on keyboard activation (WCAG 2.4.3)**
+
+    Unreleased — ready for review.
+    - Move keyboard focus to the target section header button when using Form section navigation, expanding the section when needed. The full header, including its title, expands and collapses the section.
+    - **Breaking compatibility change: Generated Form section IDs change to be unique per form. Update hard-coded selectors or links that rely on the previous section IDs.**
+    - **API addition (non-breaking): CardHeading accepts an optional titleAttrs prop for attributes and a focus reference on its title.**
+- `SideNav`
+  - [MOS-1913](https://jira.granicus.com/browse/MOS-1913) **Form section nav: move focus to target heading on keyboard activation (WCAG 2.4.3)**
+
+    Unreleased — ready for review.
+    - Move keyboard focus to the target section header button when using Form section navigation, expanding the section when needed. The full header, including its title, expands and collapses the section.
+    - **Breaking compatibility change: Generated Form section IDs change to be unique per form. Update hard-coded selectors or links that rely on the previous section IDs.**
+    - **API addition (non-breaking): CardHeading accepts an optional titleAttrs prop for attributes and a focus reference on its title.**
+  - [MOS-1911](https://jira.granicus.com/browse/MOS-1911) **SideNav: add aria-label prop so the <nav> landmark has an accessible name**
+    - Names the Form section navigation "Form sections", helping screen-reader users distinguish it from other navigation on the page.
+    - **API addition (non-breaking): SideNav accepts an optional label prop for a custom accessible navigation name.**
+
+- Housekeeping
+  - [MOS-1929](https://jira.granicus.com/browse/MOS-1929) **Dialog should close when clicking Esc key (WCAG)**
+    - Allows Escape to cancel the Form unsaved-changes prompt and Address and Map Coordinates removal confirmations without discarding changes or removing data. Keyboard focus returns to the opening control.
+    - **API addition (non-breaking): Dialog accepts an optional onClose callback for Escape and backdrop dismissal. Supply a cancel handler to enable this behavior in custom dialogs.**
+
+### 46.1.1 - 09/29/2026
+
+- `Form`
+  - [MOS-1914](https://jira.granicus.com/browse/MOS-1914) **Announce field instruction text to screen readers**
+    - Links visible instruction text to its field control, so a screen reader announces the instruction when the control is focused.
+    - Applies to advanced selection, chip, upload, date, and text fields when the instruction is shown beside the field.
+    - Leaves the association off when instruction text is empty or shown only in the label tooltip.
+- `FormFieldCheckbox`
+  - [MOS-1850](https://jira.granicus.com/browse/MOS-1850) **Improve Checkbox and FormFieldCheckbox accessibility**
+    - Adds accessible label support to checkbox inputs, including options without visible text.
+    - Corrects invalid label markup to improve screen-reader compatibility across Checkbox, RadioButton, and Toggle components.
+    - Warns developers when visible and accessible checkbox labels differ.
+
 ### 46.1.0 - 07/14/2026
 
 - `FormFieldDate`
@@ -720,7 +775,7 @@
   - [MOS-1430](https://simpleviewtools.atlassian.net/browse/MOS-1430) **Render the aria-selected attribute for Chips even when there is no selection**
     - (ChipField) Fallback to a false selected state to ensure aria-selected is always provided
 - `FormFieldDropdownSingleSelection`
-  - [MOS-1435](https://simpleviewtools.atlassian.net/browse/MOS-1435) **Dropdown with duplicate labels results in react `key` error spam**
+  - [MOS-1435](https://simpleviewtools.atlassian.net/browse/MOS-1435) **Dropdown with duplicate labels results in react** `key` **error spam**
     - (DropdownField) Ensure the dropdown (autocomplete) component uses the option's value as the key instead of the label to avoid React errors
 - `FormFieldMapCoordinates`
   - [MOS-1431](https://simpleviewtools.atlassian.net/browse/MOS-1431) **Add Mousehover Tooltip to Drawer back arrows**
@@ -930,7 +985,7 @@
   - [MOS-1359](https://simpleviewtools.atlassian.net/browse/MOS-1359)
     - Replace occurrences of imports from Material's root with component-specific imports
   - [MOS-1351](https://simpleviewtools.atlassian.net/browse/MOS-1351)
-    - **(BREAKING CHANGE)** Stops exporting Mosaic utility functions from the root export. Utilities imported using `@simpleview/sv-mosaic/`* must now be imported using `@simpleview/sv-mosaic/utils/*`
+    - **(BREAKING CHANGE)** Stops exporting Mosaic utility functions from the root export. Utilities imported using `@simpleview/sv-mosaic/`* must now be imported using `@simpleview/sv-mosaic/utils/`*
   - [MOS-1363](https://simpleviewtools.atlassian.net/browse/MOS-1363)
     - Upgrades playwright from `1.27.1` to `1.44.0`.
     - Renames the playwright configuration file to `playwright.config.ts` instead of the non standard `sv-mosaic.config.ts` to support the VSCode debugging extension.

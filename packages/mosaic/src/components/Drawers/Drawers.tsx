@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffe
 import type { DrawersProps } from "./DrawersTypes";
 
 import Drawer from "@mui/material/Drawer";
+import type { DrawerProps } from "@mui/material/Drawer";
 import Backdrop from "@mui/material/Backdrop";
 import calculateAnimationState from "./calculateAnimationState";
 import { ANIMATION_DURATION, PaperDiv } from "./Drawers.styled";
@@ -22,10 +23,11 @@ interface DrawerPanelProps {
 	topmost: boolean;
 	onEntered: () => void;
 	onExited: () => void;
+	onClose?: DrawerProps["onClose"];
 	children: React.ReactNode;
 }
 
-function DrawerPanel({ open, className, showContent, topmost, onEntered, onExited, children }: DrawerPanelProps) {
+function DrawerPanel({ open, className, showContent, topmost, onEntered, onExited, onClose, children }: DrawerPanelProps) {
 	const paperRef = useRef<HTMLDivElement | null>(null);
 	const initialFocusRef = useRef<HTMLElement | null>(null);
 	const focusedRef = useRef(false);
@@ -84,6 +86,7 @@ function DrawerPanel({ open, className, showContent, topmost, onEntered, onExite
 				"aria-labelledby": titleId || undefined,
 				"aria-label": titleId ? undefined : "Drawer",
 			}}
+			onClose={onClose}
 			slotProps={slotProps}
 			data-testid={testIds.DRAWER}
 		>
@@ -165,6 +168,11 @@ function Drawers<T>(props: DrawersProps<T>) {
 						topmost={i === props.drawers.length - 1 && val}
 						onEntered={onEntered}
 						onExited={onExited}
+						onClose={i === bools.length - 1 ? (_event, reason) => {
+							if (reason === "escapeKeyDown") {
+								props.onClose?.();
+							}
+						} : undefined}
 					>
 						{showContent ? props.children(props.drawers[i]) : null}
 					</DrawerPanel>

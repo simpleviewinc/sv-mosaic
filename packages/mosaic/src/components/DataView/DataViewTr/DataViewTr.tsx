@@ -11,6 +11,7 @@ import DataViewActionsButtonRow from "../DataViewActionsButtonRow";
 import { TableRow } from "./DataViewTr.styled";
 import Button from "@root/components/Button";
 import testIds from "@root/utils/testIds";
+import { useMosaicTranslation } from "@root/i18n";
 
 const DataViewTrStatic = ({
 	checked,
@@ -29,12 +30,15 @@ const DataViewTrStatic = ({
 	ref,
 	...props
 }: DataViewTrProps) => {
+	const { t } = useMosaicTranslation();
+
 	return (
 		<TableRow
 			style={style}
 			className={checked && "checked"}
 			ref={ref}
 			$isDragOverlay={isDragOverlay}
+			aria-selected={onCheckboxClick ? checked === true : undefined}
 		>
 			{onReorder && (
 				<DataViewTd
@@ -56,6 +60,7 @@ const DataViewTrStatic = ({
 					data-testid={testIds.DATA_VIEW_CELL_CHECK}
 				>
 					<Checkbox
+						aria-label={t("mosaic:DataView.select_row")}
 						checked={checked === true}
 						onClick={onCheckboxClick}
 						disabled={disabled}
@@ -78,7 +83,6 @@ const DataViewTrStatic = ({
 				return (
 					<DataViewTd
 						key={column.name}
-						ariaLabel={column.label}
 						expandCell={true}
 						style={column.style}
 					>

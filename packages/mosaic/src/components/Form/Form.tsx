@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from "react";
-import { memo, useEffect, useMemo, useRef, useCallback } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useCallback } from "react";
 
 import type { MosaicCSSContainer } from "@root/types";
 import type { AutofocusOptions, FormProps } from "./FormTypes";
@@ -11,8 +11,10 @@ import {
 	StyledForm,
 	StyledContainerForm,
 	StyledFormPrimary,
+	StyledFormActions,
 	StyledSideNav,
 } from "./Form.styled";
+import ButtonRow from "../ButtonRow/ButtonRow";
 import Layout from "./Layout/Layout";
 import Top from "./Top";
 import Dialog from "@root/components/Dialog";
@@ -34,7 +36,72 @@ const sidebarCollapseContainer: MosaicCSSContainer = {
 	minWidth: "xl",
 };
 
+// Form controls are tried before buttons so that, for example, a text editor's
+// content area wins over its toolbar.
+const focusableSelectors = [
+	"input:not([type='hidden']):not([disabled]):not([tabindex='-1']), select:not([disabled]), textarea:not([disabled]), [contenteditable='true']",
+	"button:not([disabled]):not([tabindex='-1']), a[href], [tabindex]:not([tabindex='-1'])",
+];
+
+interface FieldElements {
+	fieldRef?: HTMLElement;
+	inputRef?: HTMLElement;
+}
+
+function focusControl({ fieldRef, inputRef }: FieldElements) {
+	if (inputRef) {
+		inputRef.focus();
+
+		if (inputRef.ownerDocument.activeElement === inputRef) {
+			return;
+		}
+	}
+
+	if (!fieldRef) {
+		return;
+	}
+
+	for (const selector of focusableSelectors) {
+		for (const element of Array.from(fieldRef.querySelectorAll<HTMLElement>(selector))) {
+			element.focus();
+
+			// Elements that can't take focus, like a `display: none` file input, are skipped.
+			if (element.ownerDocument.activeElement === element) {
+				return;
+			}
+		}
+	}
+}
+
+function focusField(elements: FieldElements) {
+	const { fieldRef } = elements;
+
+	if (!fieldRef) {
+		focusControl(elements);
+		return;
+	}
+
+	// Safari + VoiceOver reads only the value of a text field that already has
+	// one when a script focuses it directly. Focusing the field's wrapper for a
+	// frame first makes it also announce the label and invalid state.
+	const previousFocus = fieldRef.ownerDocument.activeElement;
+	fieldRef.tabIndex = -1;
+	fieldRef.focus({ preventScroll: true });
+
+	window.requestAnimationFrame(() => {
+		focusControl(elements);
+
+		const noControlTookFocus = fieldRef.ownerDocument.activeElement === fieldRef;
+		fieldRef.removeAttribute("tabindex");
+
+		if (noControlTookFocus && previousFocus instanceof HTMLElement) {
+			previousFocus.focus({ preventScroll: true });
+		}
+	});
+}
+
 const Form = ({
+	bottomActions,
 	buttons,
 	state,
 	title,
@@ -55,6 +122,12 @@ const Form = ({
 	bottomSlot = null,
 	hideSectionNav,
 }: FormProps) => {
+	/**
+	 * Scopes section-derived DOM ids (panel/heading) to this Form instance so
+	 * two Forms on the same page with identical caller-supplied section ids
+	 * don't emit duplicate DOM ids / ambiguous aria-controls.
+	 */
+	const formId = useId();
 	const formContextValue = useMemo(() => ({ methods, state }), [methods, state]);
 	const fields = useMemo(() => sanitizeFieldDefs(providedFields, sections), [providedFields, sections]);
 	const layout = useMemo(() => {
@@ -85,6 +158,8 @@ const Form = ({
 			return;
 		}
 
+		stable.moveToError = false;
+
 		const firstErrorPath = getFieldPaths(stable.fields)
 			.map(path => path.join("."))
 			.find(path => stable.mounted[path] && errors[path]);
@@ -99,10 +174,14 @@ const Form = ({
 			return;
 		}
 
-		mount.fieldRef.scrollIntoView({
+		mount.fieldRef?.scrollIntoView({
 			behavior: "smooth",
 		});
-	}, [errors, moveToError, stable.fields, stable.mounted]);
+
+		window.requestAnimationFrame(() => {
+			focusField(mount);
+		});
+	}, [errors, moveToError, stable, stable.fields, stable.mounted]);
 
 	const doneAutoFocus = useRef(false);
 
@@ -199,6 +278,11 @@ const Form = ({
 		disabled: state.disabled ? true : button.disabled,
 	})), [state.disabled, buttons]);
 
+	const bottomActionsWithDisable = useMemo(() => (bottomActions || []).map(button => ({
+		...button,
+		disabled: state.disabled ? true : button.disabled,
+	})), [state.disabled, bottomActions]);
+
 	const fieldsWithDisable = useMemo(() => fields.map(field => ({
 		...field,
 		disabled: state.disabled ? true : field.disabled,
@@ -236,6 +320,7 @@ const Form = ({
 					<StyledFormPrimary className="form-primary">
 						{!hideSectionNav && sideNavItems.length > 1 && (
 							<StyledSideNav
+								label="Form sections"
 								items={[sideNavItems]}
 								active={String(activeSection)}
 								onNav={onNav}
@@ -244,6 +329,7 @@ const Form = ({
 						)}
 						<StyledFormContent ref={formContentRef} $spacing={spacing}>
 							<Layout
+								formId={formId}
 								registerRef={registerRef}
 								fields={fieldsWithDisable}
 								sections={shownSections}
@@ -254,12 +340,21 @@ const Form = ({
 						</StyledFormContent>
 					</StyledFormPrimary>
 					{bottomSlot}
+					{bottomActionsWithDisable.length > 0 && (
+						<StyledFormActions $spacing={spacing}>
+							<ButtonRow
+								buttons={bottomActionsWithDisable}
+								skeleton={state.skeleton}
+							/>
+						</StyledFormActions>
+					)}
 				</StyledForm>
 			</StyledContainerForm>
 			<Dialog
 				buttons={dialogButtons}
 				dialogTitle="Are you sure you want to leave?"
 				open={dialogOpen}
+				onClose={() => handleDialogClose?.(false)}
 			>
 				You have unsaved changes. If you leave all your changes will be lost.
 			</Dialog>
