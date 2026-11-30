@@ -1,4 +1,4 @@
-import React, { useId, memo } from "react";
+import React, { useCallback, useId, memo, useLayoutEffect, useRef } from "react";
 import type { CheckboxProps } from "./CheckboxTypes";
 
 import { StyledCheckbox } from "./Checkbox.styled";
@@ -14,6 +14,24 @@ const Checkbox = (props: CheckboxProps) => {
 	const ariaLabel = props["aria-label"];
 	const ariaLabelledBy = props["aria-labelledby"];
 	const inputAriaLabel = ariaLabelledBy ? ariaLabel : ariaLabel ?? label;
+	const inputRef = useRef<HTMLInputElement>(null);
+	const indeterminate = Boolean(props.indeterminate);
+
+	// MUI only draws the indeterminate icon. The native `indeterminate`
+	// property is what exposes the mixed state to assistive technology. The
+	// browser clears it on click, so it is re-applied after every render and
+	// after every change, even when the parent does not re-render.
+	useLayoutEffect(() => {
+		if (inputRef.current) {
+			inputRef.current.indeterminate = indeterminate;
+		}
+	});
+
+	const { onChange } = props;
+	const handleChange = useCallback<NonNullable<CheckboxProps["onChange"]>>((event, checked) => {
+		event.target.indeterminate = indeterminate;
+		onChange?.(event, checked);
+	}, [indeterminate, onChange]);
 
 	// `aria-label`/`aria-labelledby` becomes the input's accessible name and
 	// hides the visible label from assistive technology, so the announced name
@@ -41,8 +59,9 @@ const Checkbox = (props: CheckboxProps) => {
 					edge={props.edge}
 					checked={props.checked}
 					onClick={props.onClick}
-					onChange={props.onChange}
+					onChange={handleChange}
 					indeterminate={props.indeterminate}
+					inputRef={inputRef}
 					id={id}
 					value={props.value}
 					icon={<CheckboxIcon />}
