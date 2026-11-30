@@ -75,4 +75,7 @@ Playground.args = {
 
 Playground.argTypes = {
 	...commonFieldControls.argTypes,
+	prepop: {
+		table: { disable: true },
+	},
 };
