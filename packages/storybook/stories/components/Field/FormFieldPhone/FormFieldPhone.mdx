@@ -8,14 +8,14 @@ This field implements the [**FieldDef**](#generic-field-props-fielddef) interfac
 
 - `FormFieldPhone` component is built over [react-phone-number-input](https://www.npmjs.com/package/react-phone-number-input) but with SimpleView brand colors. The phone selection dropdown is useful when you want to allow users to enter the information of phone numbers, is conformed with the selection of the country in the dropdown that contains the country flag, and automatically the prefix and number or characters placeholder are showed.
 - [**Playground**](/?path=/docs/formfields-formfieldphone--playground)
-- Data: `string` - String of the selected options
+- Data: `string` - The phone number including its country calling code, e.g. `"+15205302271"`
 - inputSettings:
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | **`country`** | `string` | Optional - Initial country as a two-letter ISO 3166-1 country code (e.g. `"US"`, `"MX"`), in any letter case. Falls back to `"US"` if the code is missing or not supported. |
 | **`international`** | `boolean` | Optional - Format the number internationally, with the country calling code inside the text field. Defaults to `false`. |
-| **`value`** | `string` | Optional - Deprecated. Input state value. |
+| **`value`** | `string` | Optional - Deprecated and has no effect. The field value comes from the form state. |
 
 ### How to use in a form?
 ```ts

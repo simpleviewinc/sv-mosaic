@@ -51,7 +51,7 @@ export interface PhoneSelectionInputSettings {
 	 */
 	country?: string;
 	/**
-	 * Input state value
+	 * Has no effect. The field value comes from the form state.
 	 *
 	 * @deprecated
 	 */
@@ -60,6 +60,8 @@ export interface PhoneSelectionInputSettings {
 	 * Whether the field should format phone numbers internationally
 	 * or nationally. Internationally formatted phone numbers include
 	 * the country code in the text field.
+	 *
+	 * @default false
 	 */
 	international?: boolean;
 }
