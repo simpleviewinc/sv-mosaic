@@ -45,6 +45,49 @@ describe(__dirname, () => {
 		expect(screen.queryByTestId(testIds.CHECKBOX_WRAPPER)).toHaveClass("MyCheckbox");
 	});
 
+	it("should expose the indeterminate state as mixed", async () => {
+		await setup({ checked: false, indeterminate: true, label: "Select all" });
+
+		const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all" });
+		expect(checkbox.indeterminate).toBe(true);
+		expect(checkbox).toBePartiallyChecked();
+	});
+
+	it("should clear the mixed state when no longer indeterminate", async () => {
+		const { rerender } = await setup({ checked: false, indeterminate: true, label: "Select all" });
+
+		rerender(<Checkbox checked indeterminate={false} label="Select all" />);
+
+		const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all" });
+		expect(checkbox.indeterminate).toBe(false);
+		expect(checkbox).not.toBePartiallyChecked();
+		expect(checkbox).toBeChecked();
+	});
+
+	it("should keep the mixed state after a click while still indeterminate", async () => {
+		await setup({ checked: false, indeterminate: true, label: "Select all", onChange: vi.fn() });
+
+		const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all" });
+		await userEvent.click(checkbox);
+
+		expect(checkbox.indeterminate).toBe(true);
+	});
+
+	it("should keep the mixed state after a click when only onClick is provided", async () => {
+		await setup({ checked: false, indeterminate: true, label: "Select all", onClick: vi.fn() });
+
+		const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all" });
+		await userEvent.click(checkbox);
+
+		expect(checkbox.indeterminate).toBe(true);
+	});
+
+	it("should not expose a mixed state when not indeterminate", async () => {
+		await setup({ checked: false, label: "Green" });
+
+		expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Green" }).indeterminate).toBe(false);
+	});
+
 	it("should name the checkbox directly and hide the duplicate visible text", async () => {
 		await setup({ label: "Green" });
 
