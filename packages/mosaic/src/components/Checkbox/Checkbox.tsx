@@ -17,7 +17,8 @@ const Checkbox = (props: CheckboxProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const indeterminate = Boolean(props.indeterminate);
 
-	// MUI only draws the indeterminate icon. The native `indeterminate`
+	// MUI only reflects indeterminate visually (the icon and a
+	// `data-indeterminate` attribute). The native `indeterminate`
 	// property is what exposes the mixed state to assistive technology. The
 	// browser clears it on click, so it is re-applied after every render and
 	// after every change, even when the parent does not re-render.

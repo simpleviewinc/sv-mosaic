@@ -73,6 +73,15 @@ describe(__dirname, () => {
 		expect(checkbox.indeterminate).toBe(true);
 	});
 
+	it("should keep the mixed state after a click when only onClick is provided", async () => {
+		await setup({ checked: false, indeterminate: true, label: "Select all", onClick: vi.fn() });
+
+		const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all" });
+		await userEvent.click(checkbox);
+
+		expect(checkbox.indeterminate).toBe(true);
+	});
+
 	it("should not expose a mixed state when not indeterminate", async () => {
 		await setup({ checked: false, label: "Green" });
 
