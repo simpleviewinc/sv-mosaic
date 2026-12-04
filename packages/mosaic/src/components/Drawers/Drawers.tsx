@@ -8,6 +8,8 @@ import Backdrop from "@mui/material/Backdrop";
 import calculateAnimationState from "./calculateAnimationState";
 import { ANIMATION_DURATION, PaperDiv } from "./Drawers.styled";
 import testIds from "@root/utils/testIds";
+import useSpreadRefs from "@root/utils/hooks/useSpreadRefs";
+import useVisibleFocusWrap from "@root/utils/hooks/useVisibleFocusWrap";
 import { DrawerContext } from "./DrawerContext";
 
 const slotProps = {
@@ -29,6 +31,8 @@ interface DrawerPanelProps {
 
 function DrawerPanel({ open, className, showContent, topmost, onEntered, onExited, onClose, children }: DrawerPanelProps) {
 	const paperRef = useRef<HTMLDivElement | null>(null);
+	const focusWrapRef = useVisibleFocusWrap(open && topmost);
+	const paperRefs = useSpreadRefs<HTMLDivElement>([paperRef, focusWrapRef]);
 	const initialFocusRef = useRef<HTMLElement | null>(null);
 	const focusedRef = useRef(false);
 	const [entered, setEntered] = useState(false);
@@ -79,7 +83,7 @@ function DrawerPanel({ open, className, showContent, topmost, onEntered, onExite
 			PaperProps={{
 				className,
 				component: PaperDiv,
-				ref: paperRef,
+				ref: paperRefs,
 				tabIndex: -1,
 				role: "dialog",
 				"aria-modal": topmost ? true : undefined,
