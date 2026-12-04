@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React, { act } from "react";
 import userEvent from "@testing-library/user-event";
 
@@ -75,5 +75,48 @@ describe(__dirname, () => {
 		expect(backdrop).toBeInTheDocument();
 		await user.click(backdrop);
 		expect(onCloseMock).not.toBeCalled();
+	});
+
+	describe("focus wrapping past controls hidden with CSS", () => {
+		async function setupWrap(children: React.ReactNode) {
+			await setup({ children });
+
+			// Browsers refuse focus on display: none elements; jsdom does not.
+			vi.spyOn(screen.getByText("Hidden"), "focus").mockImplementation(() => undefined);
+		}
+
+		it("moves focus from the end sentinel to the first rendered control", async () => {
+			await setupWrap(
+				<>
+					<button style={{ display: "none" }}>Hidden</button>
+					<button>First</button>
+					<button>Last</button>
+				</>,
+			);
+
+			screen.getByRole("button", { name: "Last" }).focus();
+			act(() => screen.getByTestId("sentinelEnd").focus());
+
+			expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
+		});
+
+		it("moves focus from the start sentinel to the last rendered control", async () => {
+			await setupWrap(
+				<>
+					<button>First</button>
+					<button>Last</button>
+					<span style={{ display: "none" }}>
+						<button>Hidden</button>
+					</span>
+				</>,
+			);
+
+			const first = screen.getByRole("button", { name: "First" });
+			first.focus();
+			fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+			act(() => screen.getByTestId("sentinelStart").focus());
+
+			expect(screen.getByRole("button", { name: "Last" })).toHaveFocus();
+		});
 	});
 });
