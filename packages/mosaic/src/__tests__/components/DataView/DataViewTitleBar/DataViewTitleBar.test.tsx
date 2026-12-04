@@ -112,4 +112,15 @@ describe(__dirname, () => {
 		await user.click(menuItem);
 		expect(onViewSaveAsMock).toHaveBeenCalled();
 	});
+
+	it("should let the title, view controls and buttons wrap onto extra lines in narrow containers", async () => {
+		await setup({ buttons, onViewList: vi.fn() });
+
+		const buttonRow = screen.getByRole("button", { name: "Title Button 1" }).closest(`[data-testid="${testIds.BUTTON_ROW}"]`);
+		const titleGroup = screen.getByRole("heading", { name: "My DataView Title" }).closest(".left");
+
+		expect(buttonRow.parentElement).toHaveStyle({ flexWrap: "wrap" });
+		expect(titleGroup).toHaveStyle({ flexWrap: "wrap", minWidth: "0" });
+		expect(buttonRow).toHaveStyle({ flexWrap: "wrap" });
+	});
 });
