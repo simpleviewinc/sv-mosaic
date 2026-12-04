@@ -19,7 +19,6 @@ function ButtonRowWrapper({ className, wrap, children, separator, skeleton, ...p
 			className={className}
 			$wrap={wrap}
 			data-testid={testIds.BUTTON_ROW}
-			role="toolbar"
 			{...props}
 		>
 			{children.map(({ item, key }) => (

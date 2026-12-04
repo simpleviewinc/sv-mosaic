@@ -9,6 +9,7 @@ import type { FieldDef } from "@root/components/Field";
 import { generateLayout } from "@root/components/Form/Layout/layoutUtils";
 import Form, { type FormProps, type SectionDef, useForm } from "@root/components/Form";
 import type { ButtonProps } from "@root/components/Button";
+import testIds from "@root/utils/testIds";
 
 vi.mock("nanoid", async () => {
 	return {
@@ -244,7 +245,7 @@ describe("Form actions", () => {
 	it("keeps narrow top actions in DOM order", () => {
 		render(<TestForm buttons={[submitAction]} />);
 
-		const topActions = screen.getByRole("toolbar").parentElement;
+		const topActions = screen.getByTestId(testIds.BUTTON_ROW).parentElement;
 
 		if (!topActions) {
 			throw new Error("Expected a top actions container");
