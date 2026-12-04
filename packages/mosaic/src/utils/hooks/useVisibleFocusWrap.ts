@@ -27,13 +27,29 @@ function isRendered(element: HTMLElement) {
 	return true;
 }
 
+// Only the checked radio of a named group (or its first radio) is in the tab order.
+function isNonTabbableRadio(element: HTMLElement) {
+	if (!(element instanceof HTMLInputElement) || element.type !== "radio" || !element.name) {
+		return false;
+	}
+
+	const group = Array.from(element.ownerDocument.querySelectorAll<HTMLInputElement>("input[type=\"radio\"]"))
+		.filter((radio) => radio.name === element.name);
+
+	return (group.find((radio) => radio.checked) ?? group[0]) !== element;
+}
+
 function getRenderedTabbables(root: HTMLElement) {
-	return Array.from(root.querySelectorAll<HTMLElement>(tabbableSelector)).filter((element) =>
+	const tabbables = Array.from(root.querySelectorAll<HTMLElement>(tabbableSelector)).filter((element) =>
 		element.tabIndex >= 0
 		&& !element.matches(":disabled")
 		&& !(element instanceof HTMLInputElement && element.type === "hidden")
+		&& !isNonTabbableRadio(element)
 		&& isRendered(element),
 	);
+
+	const ordered = tabbables.filter((element) => element.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex);
+	return [...ordered, ...tabbables.filter((element) => element.tabIndex === 0)];
 }
 
 /**

@@ -100,6 +100,22 @@ describe(__dirname, () => {
 			expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
 		});
 
+		it("moves focus to the checked radio when a radio group comes first", async () => {
+			await setupWrap(
+				<>
+					<button style={{ display: "none" }}>Hidden</button>
+					<input type="radio" name="size" aria-label="Small" />
+					<input type="radio" name="size" aria-label="Large" defaultChecked />
+					<button>Last</button>
+				</>,
+			);
+
+			screen.getByRole("button", { name: "Last" }).focus();
+			act(() => screen.getByTestId("sentinelEnd").focus());
+
+			expect(screen.getByRole("radio", { name: "Large" })).toHaveFocus();
+		});
+
 		it("moves focus from the start sentinel to the last rendered control", async () => {
 			await setupWrap(
 				<>
