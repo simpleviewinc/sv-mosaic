@@ -116,6 +116,60 @@ describe(__dirname, () => {
 			expect(screen.getByRole("radio", { name: "Large" })).toHaveFocus();
 		});
 
+		it("ignores radios with the same name outside the drawer", async () => {
+			const outside = document.createElement("input");
+			outside.type = "radio";
+			outside.name = "size";
+			document.body.appendChild(outside);
+
+			try {
+				await setupWrap(
+					<>
+						<button style={{ display: "none" }}>Hidden</button>
+						<input type="radio" name="size" aria-label="Small" />
+						<input type="radio" name="size" aria-label="Large" />
+						<button>Last</button>
+					</>,
+				);
+
+				screen.getByRole("button", { name: "Last" }).focus();
+				act(() => screen.getByTestId("sentinelEnd").focus());
+
+				expect(screen.getByRole("radio", { name: "Small" })).toHaveFocus();
+			} finally {
+				outside.remove();
+			}
+		});
+
+		it("skips controls under aria-hidden or inert ancestors", async () => {
+			await setupWrap(
+				<>
+					<button style={{ display: "none" }}>Hidden</button>
+					<div aria-hidden="true">
+						<button>Decorative</button>
+					</div>
+					<div inert>
+						<button>Inert</button>
+					</div>
+					<button>First</button>
+					<button>Last</button>
+				</>,
+			);
+
+			screen.getByRole("button", { name: "Last" }).focus();
+			act(() => screen.getByTestId("sentinelEnd").focus());
+
+			expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
+		});
+
+		it("moves focus to the drawer paper when no control is rendered", async () => {
+			await setupWrap(<button style={{ display: "none" }}>Hidden</button>);
+
+			act(() => screen.getByTestId("sentinelEnd").focus());
+
+			expect(screen.getByText("Hidden").closest(".MuiDrawer-paper")).toHaveFocus();
+		});
+
 		it("moves focus from the start sentinel to the last rendered control", async () => {
 			await setupWrap(
 				<>

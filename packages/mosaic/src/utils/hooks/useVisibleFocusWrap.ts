@@ -12,6 +12,10 @@ const tabbableSelector = [
 	"[contenteditable]:not([contenteditable=\"false\"])",
 ].join(",");
 
+// MUI's FocusTrap stamps these test ids on its sentinel nodes.
+const endSentinelSelector = "[data-testid=\"sentinelEnd\"]";
+const sentinelSelector = `[data-testid="sentinelStart"],${endSentinelSelector}`;
+
 function isRendered(element: HTMLElement) {
 	if (typeof element.checkVisibility === "function") {
 		return element.checkVisibility({ checkVisibilityCSS: true });
@@ -27,14 +31,19 @@ function isRendered(element: HTMLElement) {
 	return true;
 }
 
+function isHiddenFromUser(element: HTMLElement, root: HTMLElement) {
+	const hiddenAncestor = element.closest("[aria-hidden=\"true\"], [inert]");
+	return hiddenAncestor !== null && root.contains(hiddenAncestor);
+}
+
 // Only the checked radio of a named group (or its first radio) is in the tab order.
-function isNonTabbableRadio(element: HTMLElement) {
+function isNonTabbableRadio(element: HTMLElement, root: HTMLElement) {
 	if (!(element instanceof HTMLInputElement) || element.type !== "radio" || !element.name) {
 		return false;
 	}
 
-	const group = Array.from(element.ownerDocument.querySelectorAll<HTMLInputElement>("input[type=\"radio\"]"))
-		.filter((radio) => radio.name === element.name);
+	const group = Array.from(root.querySelectorAll<HTMLInputElement>("input[type=\"radio\"]"))
+		.filter((radio) => radio.name === element.name && radio.form === element.form);
 
 	return (group.find((radio) => radio.checked) ?? group[0]) !== element;
 }
@@ -44,7 +53,8 @@ function getRenderedTabbables(root: HTMLElement) {
 		element.tabIndex >= 0
 		&& !element.matches(":disabled")
 		&& !(element instanceof HTMLInputElement && element.type === "hidden")
-		&& !isNonTabbableRadio(element)
+		&& !isNonTabbableRadio(element, root)
+		&& !isHiddenFromUser(element, root)
 		&& isRendered(element),
 	);
 
@@ -71,15 +81,13 @@ function useVisibleFocusWrap(enabled: boolean) {
 		const doc = paper.ownerDocument;
 		const onFocusIn = () => {
 			const active = doc.activeElement;
-			const startSentinel = paper.previousElementSibling;
-			const endSentinel = paper.nextElementSibling;
-			if (!active || (active !== startSentinel && active !== endSentinel)) {
+			if (!(active instanceof HTMLElement) || !active.matches(sentinelSelector) || !active.parentElement?.contains(paper)) {
 				return;
 			}
 
 			const tabbables = getRenderedTabbables(paper);
-			const target = active === endSentinel ? tabbables[0] : tabbables[tabbables.length - 1];
-			target?.focus();
+			const target = active.matches(endSentinelSelector) ? tabbables[0] : tabbables[tabbables.length - 1];
+			(target ?? paper).focus();
 		};
 
 		doc.addEventListener("focusin", onFocusIn);
