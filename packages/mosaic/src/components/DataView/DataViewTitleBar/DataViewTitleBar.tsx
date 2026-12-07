@@ -8,9 +8,8 @@ import type { MenuItemProps } from "@root/components/MenuItem";
 import { useMosaicTranslation } from "@root/i18n";
 import testIds from "@root/utils/testIds";
 import TitleWrapper from "@root/components/Title";
-import ButtonRow from "../../ButtonRow";
 import DataViewFilters from "../DataViewFilters";
-import { TitleBarWrapper, StyledWrapper } from "./DataViewTitleBar.styled";
+import { TitleBarWrapper, StyledWrapper, TitleBarButtons } from "./DataViewTitleBar.styled";
 import DataViewViewControls from "../DataViewViewControls";
 
 function DataViewTitleBar({
@@ -98,7 +97,7 @@ function DataViewTitleBar({
 						/>
 					)}
 				</div>
-				{buttons.length > 0 && <ButtonRow buttons={buttons} />}
+				{buttons.length > 0 && <TitleBarButtons buttons={buttons} wrap />}
 			</StyledWrapper>
 			{filters?.length > 0 && (
 				<DataViewFilters
