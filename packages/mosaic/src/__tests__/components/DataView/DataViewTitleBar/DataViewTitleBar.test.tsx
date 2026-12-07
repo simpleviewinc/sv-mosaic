@@ -121,6 +121,13 @@ describe(__dirname, () => {
 
 		expect(buttonRow.parentElement).toHaveStyle({ flexWrap: "wrap" });
 		expect(titleGroup).toHaveStyle({ flexWrap: "wrap", minWidth: "0" });
-		expect(buttonRow).toHaveStyle({ flexWrap: "wrap" });
+		expect(buttonRow).toHaveStyle({ flexWrap: "wrap", minWidth: "0" });
+	});
+
+	it("should let a long view name break in narrow containers", async () => {
+		const label = "AVeryLongSavedViewNameWithoutAnySpaces";
+		await setup({ currentView: { label, value: "long" }, onViewList: vi.fn() });
+
+		expect(screen.getByText(label)).toHaveStyle({ overflowWrap: "anywhere" });
 	});
 });

@@ -41,4 +41,5 @@ export const StyledWrapper = styled.div`
 
 export const TitleBarButtons = styled(ButtonRow)`
 	row-gap: ${theme.spacing(2)};
+	min-width: 0;
 `;
