@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import type { DrawerProps } from "./DrawerTypes";
 import { MUIDrawerStyled, StyledDrawerContent } from "./Drawer.styled";
 import testIds from "@root/utils/testIds";
+import useVisibleFocusWrap from "@root/utils/hooks/useVisibleFocusWrap";
 
 const slotProps = {
 	backdrop: {
@@ -25,6 +26,7 @@ const Drawer = (props: DrawerProps): ReactElement => {
 		backdropCloseHandler = true,
 	} = props;
 
+	const focusWrapRef = useVisibleFocusWrap(open);
 	const prevStyleRef = useRef<typeof anchorstyle>(undefined);
 	useEffect(() => {
 		prevStyleRef.current = anchorstyle;
@@ -71,6 +73,7 @@ const Drawer = (props: DrawerProps): ReactElement => {
 				SlideProps={{
 					onExited,
 				}}
+				PaperProps={{ ref: focusWrapRef }}
 				slotProps={slotProps}
 			>
 				{
