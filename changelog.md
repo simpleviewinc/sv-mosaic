@@ -1,5 +1,35 @@
 # sv-mosaic changelog
 
+### 47.1.0 - 12/07/2026
+
+- `DataView`
+  - [MOS-1915](https://jira.granicus.com/browse/MOS-1915) **DataView column drawer: add accessible name to Remove button and live-region announcement on column apply (WCAG SC 4.1.2 / 4.1.3)**
+    - Gives each Remove Column button in DataView column settings an accessible name that identifies the column it removes.
+    - In Safari with VoiceOver, announces the visible-column count after applying changes, including consecutive changes with the same count.
+    - **Optional, backward-compatible public API addition:** DataViewColumnDrawer accepts exitCB to notify consumers after column settings closes. Existing consumers require no migration.
+- `Drawer`
+  - [MOS-1905](https://jira.granicus.com/browse/MOS-1905) **Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1**
+    - Adds support for dismissing the topmost drawer with Escape.
+    - **API addition (non-breaking): Drawers accepts an optional onClose callback. Supply a handler that removes the topmost drawer to enable Escape dismissal.**
+- `Form`
+  - [MOS-1910](https://jira.granicus.com/browse/MOS-1910) **Form: focus first errored field (inputRef) when moveToError fires on submit failure**
+    - Move keyboard focus to the first invalid field after an unsuccessful form submission, helping users find and correct errors.
+    - Avoid moving focus again during subsequent validation updates until another submission attempt.
+  - [MOS-1919](https://jira.granicus.com/browse/MOS-1919) **Add bottom action bar to Form component to fix WCAG 2.4.3 Focus Order**
+    - Adds support for actions below form fields, allowing keyboard users to tab forward to Save or Cancel after completing a form.
+    - Aligns the visual order of form header actions with keyboard navigation on narrow screens.
+    - **API addition (non-breaking): Form accepts an optional bottomActions prop to configure the bottom action bar.**
+- `FormFieldDate`
+  - [MOS-1924](https://jira.granicus.com/browse/MOS-1924) **Incorrect date focus behaviour**
+    - Returns keyboard focus to a valid day after selecting a year in the date picker, allowing arrow-key date navigation to continue immediately.
+- `FormFieldDropdownSingleSelection`
+  - [MOS-1925](https://jira.granicus.com/browse/MOS-1925) **Drop Down X not accessible using keys**
+    - Makes the dropdown Clear button reachable and usable with the keyboard, with the control remaining visible while focused.
+- `FormFieldTextEditor`
+  - [MOS-1922](https://jira.granicus.com/browse/MOS-1922) **Cannot escape the Image/Link box**
+    - Allows the text editor's Image and Link dialogs to close with Cancel or Escape without saving changes.
+    - Keeps keyboard focus within the open dialog and returns it to the text editor when dismissed.
+
 ### 47.0.0 - 11/24/2026
 
 - `Checkbox`
@@ -8,14 +38,14 @@
   - [MOS-1906](https://jira.granicus.com/browse/MOS-1906) **Fix Checkbox duplicate screen reader announcement by adding aria-label to input and aria-hidden to visible label text (WCAG SC 4.1.2)**
     - Reduce repeated checkbox label announcements for screen-reader users while preserving label-click selection and access to checkbox descriptions.
 - `DataView`
-  - [MOS-1907](https://jira.granicus.com/browse/MOS-1907) **DataView: remove aria-label from <td> cells and add scope="col" to <th> headers to fix WCAG SC 1.3.1 duplicate column name announcement**
+  - [MOS-1907](https://jira.granicus.com/browse/MOS-1907) **DataView: remove aria-label from  cells and add scope="col" to  headers to fix WCAG SC 1.3.1 duplicate column name announcement**
     - Reduce repeated column-name announcements in DataView tables and improve the association between cells and their column headings.
     - **Breaking API change in the current draft: DataViewTd no longer accepts the ariaLabel prop. Consumers using DataViewTd directly must remove this prop and rely on the table's column headings for context.**
     - **Compatibility change: DataView data cells no longer carry their column name as an aria-label. Update custom selectors that depend on that attribute.**
   - [MOS-1909](https://jira.granicus.com/browse/MOS-1909) **DataView selection checkboxes have no accessible name and column headers are missing scope attributes (WCAG 4.1.2, 1.3.1)**
     - Give DataView row-selection and select-all checkboxes accessible names in list and grid views.
     - Improve the association between table cells and column headings for screen-reader navigation.
-  - [MOS-1912](https://jira.granicus.com/browse/MOS-1912) **DataViewTr: add aria-selected to <tr> when row is checked to fix WCAG SC 4.1.2**
+  - [MOS-1912](https://jira.granicus.com/browse/MOS-1912) **DataViewTr: add aria-selected to  when row is checked to fix WCAG SC 4.1.2**
     - Makes the selected and unselected states of DataView rows available to screen readers when checkbox selection is enabled.
   - [MOS-1983](https://jira.granicus.com/browse/MOS-1983) **DataView primaryActions: support per-row disabled and tooltip (like show)**
     - DataView primary actions support row-specific disabled states and tooltip explanations, allowing unavailable actions to remain visible with a reason. Actions hidden for a row do not require that row to provide data used by their disabled or tooltip callbacks. **Optional public API addition:** disabled and tooltip callbacks accept { row }; static boolean disabled values and string or element tooltips remain supported. **Breaking behavior changes:** existing primary-action disabled callbacks and arrays are now evaluated instead of always disabling the action; use disabled: true for unconditional disabling. Grid action callbacks now receive the original row values, matching list view; consumers relying on formatted grid values must apply the desired formatting themselves.
@@ -33,10 +63,9 @@
     - Move keyboard focus to the target section header button when using Form section navigation, expanding the section when needed. The full header, including its title, expands and collapses the section.
     - **Breaking compatibility change: Generated Form section IDs change to be unique per form. Update hard-coded selectors or links that rely on the previous section IDs.**
     - **API addition (non-breaking): CardHeading accepts an optional titleAttrs prop for attributes and a focus reference on its title.**
-  - [MOS-1911](https://jira.granicus.com/browse/MOS-1911) **SideNav: add aria-label prop so the <nav> landmark has an accessible name**
+  - [MOS-1911](https://jira.granicus.com/browse/MOS-1911) **SideNav: add aria-label prop so the  landmark has an accessible name**
     - Names the Form section navigation "Form sections", helping screen-reader users distinguish it from other navigation on the page.
     - **API addition (non-breaking): SideNav accepts an optional label prop for a custom accessible navigation name.**
-
 - Housekeeping
   - [MOS-1929](https://jira.granicus.com/browse/MOS-1929) **Dialog should close when clicking Esc key (WCAG)**
     - Allows Escape to cancel the Form unsaved-changes prompt and Address and Map Coordinates removal confirmations without discarding changes or removing data. Keyboard focus returns to the opening control.
