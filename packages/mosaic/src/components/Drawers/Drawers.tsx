@@ -3,16 +3,56 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import type { DrawersProps } from "./DrawersTypes";
 
 import Drawer from "@mui/material/Drawer";
+import type { DrawerProps } from "@mui/material/Drawer";
 import Backdrop from "@mui/material/Backdrop";
 import calculateAnimationState from "./calculateAnimationState";
 import { ANIMATION_DURATION, PaperDiv } from "./Drawers.styled";
 import testIds from "@root/utils/testIds";
+import useVisibleFocusWrap from "@root/utils/hooks/useVisibleFocusWrap";
 
 const slotProps = {
 	backdrop: {
 		"data-testid": testIds.DRAWER_BACKDROP,
 	},
 };
+
+interface DrawerPanelProps {
+	open: boolean;
+	className: string;
+	showContent: boolean;
+	topmost: boolean;
+	onEntered: () => void;
+	onExited: () => void;
+	onClose?: DrawerProps["onClose"];
+	children: React.ReactNode;
+}
+
+function DrawerPanel({ open, className, showContent, topmost, onEntered, onExited, onClose, children }: DrawerPanelProps) {
+	const focusWrapRef = useVisibleFocusWrap(open && topmost);
+
+	return (
+		<Drawer
+			open={open}
+			anchor="right"
+			SlideProps={{
+				appear: true,
+				onEntered,
+				onExited,
+			}}
+			transitionDuration={ANIMATION_DURATION}
+			PaperProps={{
+				className,
+				component: PaperDiv,
+				ref: focusWrapRef,
+			}}
+			onClose={onClose}
+			slotProps={slotProps}
+			data-testid={testIds.DRAWER}
+		>
+			{showContent ? children : null}
+		</Drawer>
+	);
+}
 
 function Drawers<T>(props: DrawersProps<T>) {
 	// For each drawer we store a boolean indicating whether that drawer is open (true) or closed (false)
@@ -77,30 +117,22 @@ function Drawers<T>(props: DrawersProps<T>) {
 			props.drawers[i] && !["closing", "opening"].includes(className);
 
 				return (
-					<Drawer
+					<DrawerPanel
 						key={i}
 						open={val}
-						anchor="right"
-						SlideProps={{
-							appear: true,
-							onEntered: onEntered,
-							onExited: onExited,
-						}}
-						transitionDuration={ANIMATION_DURATION}
-						PaperProps={{
-							className,
-							component: PaperDiv,
-						}}
+						className={className}
+						showContent={Boolean(showContent)}
+						topmost={i === bools.length - 1}
+						onEntered={onEntered}
+						onExited={onExited}
 						onClose={i === bools.length - 1 ? (_event, reason) => {
 							if (reason === "escapeKeyDown") {
 								props.onClose?.();
 							}
 						} : undefined}
-						slotProps={slotProps}
-						data-testid={testIds.DRAWER}
 					>
 						{showContent ? props.children(props.drawers[i]) : null}
-					</Drawer>
+					</DrawerPanel>
 				);
 			})}
 			{/* This backdrop is invisible but locks the UI from clicks preventing race conditions while the drawer system is animating into place */}

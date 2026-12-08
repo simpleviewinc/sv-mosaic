@@ -45,6 +45,7 @@ export const ViewListLabel = styled.div`
 
 export const CurrenViewName = styled.div<{ $viewSelected?: boolean }>`
 	line-height: ${theme.line.normal};
+	overflow-wrap: anywhere;
 
 	${({ $viewSelected }) => $viewSelected ? "" : `
 		color: ${theme.color.gray[600]};
