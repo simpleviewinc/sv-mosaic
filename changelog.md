@@ -1,5 +1,13 @@
 # sv-mosaic changelog
 
+### 47.1.1 - 12/08/2026
+
+- `DataView`
+  - [MOS-1916](https://jira.granicus.com/browse/MOS-1916) **Fix WCAG 1.4.10 Reflow violations — fixed-width panels, drawers, and non-wrapping flex rows**
+    - Makes form drawers, DataView column settings, multiselect filters, and advanced selection panels adapt to narrow screens and high browser zoom.
+    - Allows page headings and DataView actions to wrap onto multiple lines, reducing horizontal scrolling.
+    - Keeps column-setting controls within narrow viewports by stacking available and selected columns and wrapping long column names.
+
 ### 47.1.0 - 12/07/2026
 
 - `DataView`
