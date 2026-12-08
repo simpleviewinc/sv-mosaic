@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 
 import type { DrawersProps } from "./DrawersTypes";
 
@@ -8,9 +8,7 @@ import Backdrop from "@mui/material/Backdrop";
 import calculateAnimationState from "./calculateAnimationState";
 import { ANIMATION_DURATION, PaperDiv } from "./Drawers.styled";
 import testIds from "@root/utils/testIds";
-import useSpreadRefs from "@root/utils/hooks/useSpreadRefs";
 import useVisibleFocusWrap from "@root/utils/hooks/useVisibleFocusWrap";
-import { DrawerContext } from "./DrawerContext";
 
 const slotProps = {
 	backdrop: {
@@ -30,42 +28,7 @@ interface DrawerPanelProps {
 }
 
 function DrawerPanel({ open, className, showContent, topmost, onEntered, onExited, onClose, children }: DrawerPanelProps) {
-	const paperRef = useRef<HTMLDivElement | null>(null);
 	const focusWrapRef = useVisibleFocusWrap(open && topmost);
-	const paperRefs = useSpreadRefs<HTMLDivElement>([paperRef, focusWrapRef]);
-	const initialFocusRef = useRef<HTMLElement | null>(null);
-	const focusedRef = useRef(false);
-	const [entered, setEntered] = useState(false);
-	const [titleId, setTitleId] = useState<string | null>(null);
-	const registerTitle = useCallback((id: string | null) => setTitleId(id), []);
-	const registerInitialFocus = useCallback((element: HTMLElement | null) => {
-		initialFocusRef.current = element;
-	}, []);
-	const contextValue = useMemo(() => ({ registerTitle, registerInitialFocus }), [registerTitle, registerInitialFocus]);
-
-	useLayoutEffect(() => {
-		if (!entered || !showContent || !topmost || focusedRef.current) {
-			return;
-		}
-
-		const paper = paperRef.current;
-		if (!paper) {
-			return;
-		}
-
-		focusedRef.current = true;
-		if (document.activeElement instanceof HTMLElement && paper.contains(document.activeElement) && document.activeElement !== paper) {
-			return;
-		}
-
-		const target = initialFocusRef.current;
-		if (target?.isConnected && paper.contains(target)) {
-			target.focus();
-		}
-		if (!target || document.activeElement !== target) {
-			paper.focus();
-		}
-	}, [entered, showContent, topmost]);
 
 	return (
 		<Drawer
@@ -73,30 +36,20 @@ function DrawerPanel({ open, className, showContent, topmost, onEntered, onExite
 			anchor="right"
 			SlideProps={{
 				appear: true,
-				onEntered: () => {
-					setEntered(true);
-					onEntered();
-				},
+				onEntered,
 				onExited,
 			}}
 			transitionDuration={ANIMATION_DURATION}
 			PaperProps={{
 				className,
 				component: PaperDiv,
-				ref: paperRefs,
-				tabIndex: -1,
-				role: "dialog",
-				"aria-modal": topmost ? true : undefined,
-				"aria-labelledby": titleId || undefined,
-				"aria-label": titleId ? undefined : "Drawer",
+				ref: focusWrapRef,
 			}}
 			onClose={onClose}
 			slotProps={slotProps}
 			data-testid={testIds.DRAWER}
 		>
-			<DrawerContext.Provider value={contextValue}>
-				{showContent ? children : null}
-			</DrawerContext.Provider>
+			{showContent ? children : null}
 		</Drawer>
 	);
 }
@@ -169,7 +122,7 @@ function Drawers<T>(props: DrawersProps<T>) {
 						open={val}
 						className={className}
 						showContent={Boolean(showContent)}
-						topmost={i === props.drawers.length - 1 && val}
+						topmost={i === bools.length - 1}
 						onEntered={onEntered}
 						onExited={onExited}
 						onClose={i === bools.length - 1 ? (_event, reason) => {
