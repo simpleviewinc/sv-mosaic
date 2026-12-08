@@ -127,7 +127,17 @@ const Label = (props: LabelProps): ReactElement => {
 							return;
 						}
 
-						document.getElementById(`${name}-input`)?.focus();
+						const el = document.getElementById(`${name}-input`);
+						if (!el) {
+							return;
+						}
+
+						// Native htmlFor already focuses INPUT/SELECT/TEXTAREA/BUTTON.
+						// TipTap's contenteditable is not labelable, so force focus there only.
+						const isNativeControl = /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName);
+						if (!isNativeControl) {
+							el.focus();
+						}
 					}}
 				>
 					{children}

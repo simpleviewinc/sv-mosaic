@@ -27,6 +27,7 @@ vi.mock("@monaco-editor/react", () => {
 					getLineCount: () => 4,
 					setEOL: () => undefined,
 				}),
+				updateOptions: () => undefined,
 			}, {
 				editor: {
 					EndOfLineSequence: { LF: 0 },
@@ -40,7 +41,7 @@ vi.mock("@monaco-editor/react", () => {
 		return (
 			<div ref={wrapperRef}>
 				<textarea
-					onChange={e => props.onChange(e.target.value)}
+					onChange={e => props.onChange?.(e.target.value)}
 					value={props.value}
 				/>
 			</div>
@@ -185,6 +186,52 @@ describe(__dirname, () => {
 		expect(canvas).toHaveAttribute("id", id);
 		expect(canvas).not.toHaveAttribute("aria-label");
 		expect(canvas).toHaveAttribute("contenteditable", "false");
+	});
+
+	it("should focus each editor from its own label when multiple editors are present", async () => {
+		const user = userEvent.setup();
+		const firstDef: FieldDefBase<"textEditor", TextEditorInputSettings> = {
+			...defaultFieldDef,
+			name: "description",
+			label: "Description",
+		};
+		const secondDef: FieldDefBase<"textEditor", TextEditorInputSettings> = {
+			...defaultFieldDef,
+			name: "summary",
+			label: "Summary",
+		};
+
+		await act(async () => render(
+			<>
+				<Label name="description" as="label">Description</Label>
+				<FormFieldTestType
+					Component={FormFieldTextEditor}
+					fieldDef={firstDef}
+					id="description-input"
+					onChange={vi.fn()}
+					value="<p>One</p>"
+				/>
+				<Label name="summary" as="label">Summary</Label>
+				<FormFieldTestType
+					Component={FormFieldTextEditor}
+					fieldDef={secondDef}
+					id="summary-input"
+					onChange={vi.fn()}
+					value="<p>Two</p>"
+				/>
+			</>,
+		));
+
+		const editors = screen.getAllByTestId(testIds.TEXT_EDITOR_CANVAS);
+		expect(editors).toHaveLength(2);
+		expect(editors[0]).toHaveAttribute("id", "description-input");
+		expect(editors[1]).toHaveAttribute("id", "summary-input");
+
+		await user.click(screen.getByTestId(`${testIds.FORM_FIELD_LABEL}:description`));
+		await waitFor(() => expect(editors[0]).toHaveFocus());
+
+		await user.click(screen.getByTestId(`${testIds.FORM_FIELD_LABEL}:summary`));
+		await waitFor(() => expect(editors[1]).toHaveFocus());
 	});
 
 	type FormattingTest = {

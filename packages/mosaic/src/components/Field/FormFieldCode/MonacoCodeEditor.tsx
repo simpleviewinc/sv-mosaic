@@ -32,14 +32,8 @@ const MonacoCodeEditor = ({
 
 		if (nextId) {
 			textarea.id = nextId;
-			const label = document.querySelector(`label[for="${CSS.escape(nextId)}"]`);
-			const labelText = label?.textContent?.replace(/\*$/, "").trim();
-			// Prefer the form field label over Monaco's default "Editor content" name.
-			if (labelText) {
-				editor.updateOptions({ ariaLabel: labelText });
-			} else {
-				textarea.removeAttribute("aria-label");
-			}
+			// Drop Monaco's default "Editor content" aria-label so <label htmlFor> can name the control.
+			textarea.removeAttribute("aria-label");
 		} else {
 			textarea.removeAttribute("id");
 		}
@@ -55,8 +49,6 @@ const MonacoCodeEditor = ({
 	const options = useMemo<Monaco.editor.IStandaloneEditorConstructionOptions>(() => ({
 		minimap: { enabled: false },
 		...monacoOptions,
-		// When a form field id is provided, the visible <label htmlFor> supplies the name.
-		...(id ? { ariaLabel: "" } : {}),
 		fixedOverflowWidgets: true,
 		readOnly: disabled,
 		readOnlyMessage: { value: "Cannot edit disabled field" },
@@ -79,7 +71,7 @@ const MonacoCodeEditor = ({
 			top: verticalPadding,
 			bottom: verticalPadding,
 		},
-	}), [autogrow, disabled, id, innerHeight, maxHeight, monacoOptions]);
+	}), [autogrow, disabled, innerHeight, maxHeight, monacoOptions]);
 
 	const setTheme = useCallback((theme: MonacoCodeEditorProps["theme"]) => {
 		if (!editorRef?.current?.monaco) {
@@ -139,13 +131,14 @@ const MonacoCodeEditor = ({
 
 	useEffect(() => setTheme(theme), [setTheme, theme]);
 	useEffect(() => setLanguage(language), [setLanguage, language]);
+	// Re-apply after id changes and after options/height sync so Monaco cannot restore its default aria-label.
 	useEffect(() => {
 		if (!editorRef.current) {
 			return;
 		}
 
 		applyTextareaId(editorRef.current.editor, id);
-	}, [applyTextareaId, id]);
+	}, [applyTextareaId, height, id, options]);
 
 	return (
 		<Editor
