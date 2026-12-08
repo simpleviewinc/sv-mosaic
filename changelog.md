@@ -2,12 +2,11 @@
 
 ### 47.1.1 - 12/08/2026
 
-- `Drawer` / `Drawers`
-  - [MOS-2102](https://jira.granicus.com/browse/MOS-2102) **Address and Map Coordinates drawers: Tab past the last field loses focus at 400% zoom**
-    - Keeps keyboard focus inside the drawer when Tab wrapping would otherwise land on a focus-trap sentinel hidden by CSS at high zoom.
 - `DataView`
-  - [MOS-2103](https://jira.granicus.com/browse/MOS-2103) **DataView title bar: Create New overflows and causes horizontal page scrolling at 400% zoom**
-    - Allows the DataView title bar (title, view controls, and actions) to wrap at narrow widths / 400% zoom so the page does not scroll horizontally.
+  - [MOS-1916](https://jira.granicus.com/browse/MOS-1916) **Fix WCAG 1.4.10 Reflow violations — fixed-width panels, drawers, and non-wrapping flex rows**
+    - Makes form drawers, DataView column settings, multiselect filters, and advanced selection panels adapt to narrow screens and high browser zoom.
+    - Allows page headings and DataView actions to wrap onto multiple lines, reducing horizontal scrolling.
+    - Keeps column-setting controls within narrow viewports by stacking available and selected columns and wrapping long column names.
 
 ### 47.1.0 - 12/07/2026
 
@@ -16,10 +15,6 @@
     - Gives each Remove Column button in DataView column settings an accessible name that identifies the column it removes.
     - In Safari with VoiceOver, announces the visible-column count after applying changes, including consecutive changes with the same count.
     - **Optional, backward-compatible public API addition:** DataViewColumnDrawer accepts exitCB to notify consumers after column settings closes. Existing consumers require no migration.
-  - [MOS-1916](https://jira.granicus.com/browse/MOS-1916) **Fix WCAG 1.4.10 Reflow violations — fixed-width panels, drawers, and non-wrapping flex rows**
-    - Makes form drawers, DataView column settings, multiselect filters, and advanced selection panels adapt to narrow screens and high browser zoom.
-    - Allows page headings and DataView actions to wrap onto multiple lines, reducing horizontal scrolling.
-    - Keeps column-setting controls within narrow viewports by stacking available and selected columns and wrapping long column names.
 - `Drawer`
   - [MOS-1905](https://jira.granicus.com/browse/MOS-1905) **Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1**
     - Adds support for dismissing the topmost drawer with Escape.
