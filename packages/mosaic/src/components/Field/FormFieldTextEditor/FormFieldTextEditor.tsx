@@ -30,11 +30,12 @@ function FormFieldTextEditorUnmemo({
 	onBlur: onBlurProvided,
 	fieldDef: {
 		inputSettings: providedInputSettings = {},
-		label,
+		name: fieldName,
 	},
 	disabled,
 	skeleton,
 	error,
+	id,
 	instructionTextId,
 }: MosaicFieldProps<"textEditor", TextEditorInputSettings, TextEditorData>): ReactElement {
 	const {
@@ -135,12 +136,15 @@ function FormFieldTextEditorUnmemo({
 		editorProps: {
 			attributes: {
 				"data-testid": testIds.TEXT_EDITOR_CANVAS,
-				"aria-label": label,
+				role: "textbox",
+				"aria-multiline": "true",
+				...(id ? { id } : {}),
+				...(fieldName ? { "aria-labelledby": `${fieldName}-label` } : {}),
 				...(instructionTextId ? { "aria-describedby": instructionTextId } : {}),
 			},
 		},
 		editable: !disabled,
-	}, [disabled, label, extensions, instructionTextId]);
+	}, [disabled, extensions, fieldName, id, instructionTextId]);
 
 	const inputSettings = useMemo<TextEditorInputSettings>(() => ({
 		...providedInputSettings,
@@ -249,6 +253,7 @@ function FormFieldTextEditorUnmemo({
 			{mode === "code" ? (
 				<CodeView>
 					<MonacoCodeEditor
+						id={id}
 						value={value}
 						onChange={onChange}
 						disabled={disabled}

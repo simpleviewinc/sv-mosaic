@@ -115,12 +115,20 @@ const Label = (props: LabelProps): ReactElement => {
 		<LabelWrapper className={className}>
 			{!hideLabel && (
 				<StyledInputLabel
+					id={as === "label" && name ? `${name}-label` : undefined}
 					htmlFor={as === "label" && name ? `${name}-input` : undefined}
 					as={as === "label" ? InputLabel : InputLabelDiv}
 					data-testid={name && `${testIds.FORM_FIELD_LABEL}:${name}`}
 					title={typeof children === "string" ? children : undefined}
 					className={classnames("Mos-FieldLabel", isGroup && "Mos-GroupLabel")}
 					$isHeader={useHeaderLabel}
+					onClick={() => {
+						if (as !== "label" || !name) {
+							return;
+						}
+
+						document.getElementById(`${name}-input`)?.focus();
+					}}
 				>
 					{children}
 					{required && <StyledRequiredIndicator>*</StyledRequiredIndicator>}

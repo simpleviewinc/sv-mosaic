@@ -9,15 +9,41 @@ import type { FieldDefBase, MosaicFieldProps } from "@root/components";
 
 import FormFieldTestType from "../FormFieldTestType";
 import { FormFieldTextEditor } from "@root/components/Field/FormFieldTextEditor/FormFieldTextEditor";
+import Label from "@root/components/FieldWrapper/Label";
 import testIds from "@root/utils/testIds";
 
 vi.mock("@monaco-editor/react", () => {
 	const FakeEditor = vi.fn(props => {
+		const wrapperRef = React.useRef<HTMLDivElement>(null);
+
+		React.useEffect(() => {
+			if (!props.onMount || !wrapperRef.current) {
+				return;
+			}
+
+			props.onMount({
+				getDomNode: () => wrapperRef.current,
+				getModel: () => ({
+					getLineCount: () => 4,
+					setEOL: () => undefined,
+				}),
+			}, {
+				editor: {
+					EndOfLineSequence: { LF: 0 },
+					defineTheme: () => undefined,
+					setTheme: () => undefined,
+					setModelLanguage: () => undefined,
+				},
+			});
+		}, []);
+
 		return (
-			<textarea
-				onChange={e => props.onChange(e.target.value)}
-				value={props.value}
-			/>
+			<div ref={wrapperRef}>
+				<textarea
+					onChange={e => props.onChange(e.target.value)}
+					value={props.value}
+				/>
+			</div>
 		);
 	});
 
@@ -66,6 +92,99 @@ describe(__dirname, () => {
 		await setup();
 
 		expect(screen.queryByTestId("mos:TextEditor:canvas")).toBeInTheDocument();
+	});
+
+	it("should associate the field id with the canvas and omit aria-label", async () => {
+		const id = "textEditor-input";
+
+		await act(async () => render(
+			<>
+				<Label name="textEditor" as="label">Text Editor</Label>
+				<FormFieldTestType
+					Component={FormFieldTextEditor}
+					fieldDef={defaultFieldDef}
+					id={id}
+					onChange={vi.fn()}
+					value="<p>Test</p>"
+				/>
+			</>,
+		));
+
+		const canvas = screen.getByRole("textbox", { name: "Text Editor" });
+
+		expect(canvas).toHaveAttribute("id", id);
+		expect(canvas).toHaveAttribute("aria-labelledby", "textEditor-label");
+		expect(canvas).not.toHaveAttribute("aria-label");
+	});
+
+	it("should focus the canvas when the visible field label is clicked", async () => {
+		const id = "textEditor-input";
+		const user = userEvent.setup();
+
+		await act(async () => render(
+			<>
+				<Label name="textEditor" as="label">Text Editor</Label>
+				<FormFieldTestType
+					Component={FormFieldTextEditor}
+					fieldDef={defaultFieldDef}
+					id={id}
+					onChange={vi.fn()}
+					value="<p>Test</p>"
+				/>
+			</>,
+		));
+
+		await user.click(screen.getByTestId(`${testIds.FORM_FIELD_LABEL}:textEditor`));
+
+		await waitFor(() => expect(screen.getByTestId(testIds.TEXT_EDITOR_CANVAS)).toHaveFocus());
+	});
+
+	it("should apply the same field id to the code editor textarea", async () => {
+		const id = "textEditor-input";
+		const user = userEvent.setup();
+
+		await act(async () => render(
+			<>
+				<Label name="textEditor" as="label">Text Editor</Label>
+				<FormFieldTestType
+					Component={FormFieldTextEditor}
+					fieldDef={defaultFieldDef}
+					id={id}
+					onChange={vi.fn()}
+					value="<p>Test</p>"
+				/>
+			</>,
+		));
+
+		await user.click(screen.getByRole("button", { name: "Source" }));
+
+		const codeEditor = await screen.findByRole("textbox", { name: "Text Editor" });
+
+		expect(codeEditor).toHaveAttribute("id", id);
+	});
+
+	it("should keep the accessible name for a disabled editor via the visible label", async () => {
+		const id = "textEditor-input";
+
+		await act(async () => render(
+			<>
+				<Label name="textEditor" as="label">Disabled text editor</Label>
+				<FormFieldTestType
+					Component={FormFieldTextEditor}
+					fieldDef={defaultFieldDef}
+					disabled
+					id={id}
+					onChange={vi.fn()}
+					value="<p>Test</p>"
+				/>
+			</>,
+		));
+
+		const canvas = screen.getByRole("textbox", { name: "Disabled text editor" });
+
+		expect(canvas).toHaveAttribute("id", id);
+		expect(canvas).not.toHaveAttribute("aria-label");
+		expect(canvas).toHaveAttribute("contenteditable", "false");
 	});
 
 	type FormattingTest = {
