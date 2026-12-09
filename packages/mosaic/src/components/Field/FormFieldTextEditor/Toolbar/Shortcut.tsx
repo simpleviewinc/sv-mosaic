@@ -8,9 +8,11 @@ interface ShortcutProps {
 	shortcut: ShortcutDef;
 }
 
-export function Shortcut({ shortcut }: ShortcutProps): ReactElement {
+export function getShortcutText(shortcut: ShortcutDef): string {
 	const isMac = window.navigator.userAgent.toUpperCase().includes("MAC");
-	const shortcutText = isMac ? shortcut.mac : shortcut.pc;
+	return isMac ? shortcut.mac : shortcut.pc;
+}
 
-	return <>{shortcutText}</>;
+export function Shortcut({ shortcut }: ShortcutProps): ReactElement {
+	return <>{getShortcutText(shortcut)}</>;
 }

@@ -49,13 +49,17 @@ export const floatingControls: ControlsConfig[] = [
 		[
 			{ ...controlBold, show: formattingShow },
 			{ ...controlItalic, show: formattingShow },
-			[
-				{ ...controlUnderline, show: formattingShow },
-				{ ...controlStrikethrough, show: formattingShow },
-				{ ...controlSuperscript, show: formattingShow },
-				{ ...controlSubscript, show: formattingShow },
-				{ ...controlClear, show: formattingShow },
-			],
+			{
+				name: "moreFormatting",
+				label: "More formatting",
+				controls: [
+					{ ...controlUnderline, show: formattingShow },
+					{ ...controlStrikethrough, show: formattingShow },
+					{ ...controlSuperscript, show: formattingShow },
+					{ ...controlSubscript, show: formattingShow },
+					{ ...controlClear, show: formattingShow },
+				],
+			},
 		],
 		[
 			{

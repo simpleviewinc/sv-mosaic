@@ -12,7 +12,7 @@ export default function MenuItem({
 	title,
 	onClick,
 	disabled,
-	selected = false,
+	selected,
 	truncateText,
 	autoFocus,
 	tabIndex,
@@ -42,7 +42,7 @@ export default function MenuItem({
 			{...attrs}
 			onClick={onClick}
 			disabled={disabled}
-			selected={selected}
+			selected={selected ?? false}
 			className={["menu-item", className].filter(Boolean).join(" ")}
 			disableRipple={true}
 			$truncateText={truncateText}
