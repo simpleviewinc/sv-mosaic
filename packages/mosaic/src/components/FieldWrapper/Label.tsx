@@ -115,12 +115,30 @@ const Label = (props: LabelProps): ReactElement => {
 		<LabelWrapper className={className}>
 			{!hideLabel && (
 				<StyledInputLabel
+					id={as === "label" && name ? `${name}-label` : undefined}
 					htmlFor={as === "label" && name ? `${name}-input` : undefined}
 					as={as === "label" ? InputLabel : InputLabelDiv}
 					data-testid={name && `${testIds.FORM_FIELD_LABEL}:${name}`}
 					title={typeof children === "string" ? children : undefined}
 					className={classnames("Mos-FieldLabel", isGroup && "Mos-GroupLabel")}
 					$isHeader={useHeaderLabel}
+					onClick={() => {
+						if (as !== "label" || !name) {
+							return;
+						}
+
+						const el = document.getElementById(`${name}-input`);
+						if (!el) {
+							return;
+						}
+
+						// Native htmlFor already focuses INPUT/SELECT/TEXTAREA/BUTTON.
+						// TipTap's contenteditable is not labelable, so force focus there only.
+						const isNativeControl = /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName);
+						if (!isNativeControl) {
+							el.focus();
+						}
+					}}
 				>
 					{children}
 					{required && <StyledRequiredIndicator>*</StyledRequiredIndicator>}

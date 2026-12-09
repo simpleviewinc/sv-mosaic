@@ -16,11 +16,28 @@ const MonacoCodeEditor = ({
 	onMount,
 	monacoOptions = {},
 	disabled,
+	id,
 	value,
 	onChange,
 	...props
 }: MonacoCodeEditorProps): ReactElement => {
 	const editorRef = useRef<null | { editor: Monaco.editor.IStandaloneCodeEditor; monaco: typeof Monaco }>(null);
+
+	const applyTextareaId = useCallback((editor: Monaco.editor.IStandaloneCodeEditor, nextId?: string) => {
+		const textarea = editor.getDomNode()?.querySelector("textarea");
+
+		if (!textarea) {
+			return;
+		}
+
+		if (nextId) {
+			textarea.id = nextId;
+			// Drop Monaco's default "Editor content" aria-label so <label htmlFor> can name the control.
+			textarea.removeAttribute("aria-label");
+		} else {
+			textarea.removeAttribute("id");
+		}
+	}, []);
 	const providedHeight = "height" in props ? props.height : 300;
 	const minHeight = "minHeight" in props ? props.minHeight : 200;
 	const maxHeight = "maxHeight" in props ? props.maxHeight : Infinity;
@@ -97,6 +114,7 @@ const MonacoCodeEditor = ({
 
 	const handleEditorMount = useCallback((editor: Monaco.editor.IStandaloneCodeEditor, monaco: typeof Monaco) => {
 		editorRef.current = { editor, monaco };
+		applyTextareaId(editor, id);
 
 		if (onMount) {
 			onMount(editor, monaco);
@@ -109,10 +127,18 @@ const MonacoCodeEditor = ({
 
 		setTheme(theme);
 		setLanguage(language);
-	}, [onMount, setTheme, theme, setLanguage, language]);
+	}, [applyTextareaId, id, onMount, setTheme, theme, setLanguage, language]);
 
 	useEffect(() => setTheme(theme), [setTheme, theme]);
 	useEffect(() => setLanguage(language), [setLanguage, language]);
+	// Re-apply after id changes and after options/height sync so Monaco cannot restore its default aria-label.
+	useEffect(() => {
+		if (!editorRef.current) {
+			return;
+		}
+
+		applyTextareaId(editorRef.current.editor, id);
+	}, [applyTextareaId, height, id, options]);
 
 	return (
 		<Editor
