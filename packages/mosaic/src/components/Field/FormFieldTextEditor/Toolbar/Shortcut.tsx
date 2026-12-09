@@ -8,9 +8,36 @@ interface ShortcutProps {
 	shortcut: ShortcutDef;
 }
 
-export function Shortcut({ shortcut }: ShortcutProps): ReactElement {
-	const isMac = window.navigator.userAgent.toUpperCase().includes("MAC");
-	const shortcutText = isMac ? shortcut.mac : shortcut.pc;
+const MODIFIER_MAP: Record<string, string> = {
+	ctrl: "Control",
+	control: "Control",
+	"⌃": "Control",
+	cmd: "Meta",
+	meta: "Meta",
+	"⌘": "Meta",
+	alt: "Alt",
+	option: "Alt",
+	opt: "Alt",
+	"⌥": "Alt",
+	shift: "Shift",
+	"⇧": "Shift",
+};
 
-	return <>{shortcutText}</>;
+export function getShortcutText(shortcut: ShortcutDef): string {
+	const isMac = window.navigator.userAgent.toUpperCase().includes("MAC");
+	return isMac ? shortcut.mac : shortcut.pc;
+}
+
+export function getAriaKeyShortcuts(shortcut: ShortcutDef): string {
+	return getShortcutText(shortcut)
+		.split("+")
+		.map((token) => {
+			const trimmed = token.trim();
+			return MODIFIER_MAP[trimmed.toLowerCase()] ?? trimmed;
+		})
+		.join("+");
+}
+
+export function Shortcut({ shortcut }: ShortcutProps): ReactElement {
+	return <>{getShortcutText(shortcut)}</>;
 }

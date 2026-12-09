@@ -9,6 +9,7 @@ import type { FieldDefBase, MosaicFieldProps } from "@root/components";
 
 import FormFieldTestType from "../FormFieldTestType";
 import { FormFieldTextEditor } from "@root/components/Field/FormFieldTextEditor/FormFieldTextEditor";
+import { getAriaKeyShortcuts } from "@root/components/Field/FormFieldTextEditor/Toolbar/Shortcut";
 import Label from "@root/components/FieldWrapper/Label";
 import testIds from "@root/utils/testIds";
 
@@ -738,6 +739,85 @@ describe(__dirname, () => {
 
 		expect(screen.getByTestId(testIds.TEXT_EDITOR_SCRIPT_NODE)).toBeInTheDocument();
 		expect(alertMock).not.toBeCalled();
+	});
+
+	it("should expose accessible name, aria-haspopup, and aria-expanded on toolbar menu triggers", async () => {
+		const { user } = await setup();
+
+		const moreFormatting = screen.getByRole("button", { name: "More formatting" });
+		const moreAlignment = screen.getByRole("button", { name: "More alignment" });
+		const moreBlocks = screen.getByRole("button", { name: "More blocks" });
+		const headings = screen.getByRole("button", { name: "Normal Text" });
+
+		for (const trigger of [moreFormatting, moreAlignment, moreBlocks, headings]) {
+			expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+			expect(trigger).toHaveAttribute("aria-expanded", "false");
+		}
+
+		await user.click(moreFormatting);
+		expect(moreFormatting).toHaveAttribute("aria-expanded", "true");
+		expect(screen.getByRole("menu")).toBeInTheDocument();
+
+		await user.keyboard("{Escape}");
+		expect(moreFormatting).toHaveAttribute("aria-expanded", "false");
+
+		await user.click(headings);
+		expect(headings).toHaveAttribute("aria-expanded", "true");
+		expect(screen.getByRole("menu")).toBeInTheDocument();
+
+		await user.keyboard("{Escape}");
+		expect(headings).toHaveAttribute("aria-expanded", "false");
+	});
+
+	it("should fall back to 'More options' aria-label for unnamed array-shorthand menus", async () => {
+		await setup({
+			fieldDef: {
+				...defaultFieldDef,
+				inputSettings: {
+					controls: [
+						[[["underline", "strike"]]],
+					],
+				},
+			},
+		});
+
+		const moreOptions = screen.getByRole("button", { name: "More options" });
+		expect(moreOptions).toHaveAttribute("aria-haspopup", "menu");
+		expect(moreOptions).toHaveAttribute("aria-expanded", "false");
+	});
+
+	it("should omit aria-selected and expose aria-keyshortcuts without embedding shortcuts in menuitem names", async () => {
+		const { user } = await setup();
+
+		await user.click(screen.getByRole("button", { name: "More alignment" }));
+		const alignRight = screen.getByRole("menuitem", { name: "Align Right" });
+		expect(alignRight).not.toHaveAttribute("aria-selected");
+		expect(alignRight).toHaveAttribute("aria-keyshortcuts", "Control+Shift+R");
+		await user.keyboard("{Escape}");
+
+		await user.click(screen.getByRole("button", { name: "Normal Text" }));
+		const heading1 = screen.getByRole("menuitem", { name: "Heading 1" });
+		const normalText = screen.getByRole("menuitem", { name: "Normal Text" });
+		expect(heading1).not.toHaveAttribute("aria-selected");
+		expect(heading1).toHaveAttribute("aria-keyshortcuts", "Control+Alt+1");
+		expect(normalText).not.toHaveAttribute("aria-selected");
+		expect(normalText).toHaveAttribute("aria-keyshortcuts", "Control+Alt+0");
+	});
+
+	it("should map shortcut definitions to canonical aria-keyshortcuts names for PC and Mac", () => {
+		const userAgentSpy = vi.spyOn(window.navigator, "userAgent", "get");
+		try {
+			userAgentSpy.mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Shift+R", mac: "Cmd+Shift+R" })).toBe("Control+Shift+R");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Alt+0", mac: "Cmd+Alt+0" })).toBe("Control+Alt+0");
+
+			userAgentSpy.mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Shift+R", mac: "Cmd+Shift+R" })).toBe("Meta+Shift+R");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Shift+R", mac: "⌘+⇧+R" })).toBe("Meta+Shift+R");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Alt+0", mac: "⌃+⌥+0" })).toBe("Control+Alt+0");
+		} finally {
+			userAgentSpy.mockRestore();
+		}
 	});
 
 	// TODO: assert styles when we've migrated to emotion
