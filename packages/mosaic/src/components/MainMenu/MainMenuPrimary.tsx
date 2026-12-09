@@ -19,6 +19,7 @@ export function MainMenuPrimary({
 	onVariantChange,
 	zIndex,
 	onClose,
+	ariaLabel = "Main Navigation",
 }: MainMenuProps) {
 	const [stack, setStack] = useState<MainMenuStackPanel[]>([]);
 	const currentPanel = stack[stack.length - 1];
@@ -115,6 +116,7 @@ export function MainMenuPrimary({
 				$collapsed={collapsed}
 				$hidden={hidden}
 				$zIndex={zIndex}
+				aria-label={ariaLabel}
 			>
 				{currentPanel && !hidden && (
 					<StyledBackdrop onClick={clearStack} />

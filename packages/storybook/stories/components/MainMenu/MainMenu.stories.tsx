@@ -190,7 +190,10 @@ const items: MainMenuItemRootDef[] = [
 	},
 ];
 
-export const Playground = ({ mobileBreakpoint }: typeof Playground.args): ReactElement => {
+export const Playground = ({
+	mobileBreakpoint,
+	ariaLabel,
+}: typeof Playground.args): ReactElement => {
 	const mosaicSettings = useMosaicSettings();
 
 	return (
@@ -199,6 +202,7 @@ export const Playground = ({ mobileBreakpoint }: typeof Playground.args): ReactE
 				<MainMenuNavWrapper
 					items={items}
 					mobileBreakpoint={mobileBreakpoint}
+					ariaLabel={ariaLabel}
 				/>
 			</div>
 		</MosaicContext.Provider>
@@ -207,11 +211,16 @@ export const Playground = ({ mobileBreakpoint }: typeof Playground.args): ReactE
 
 Playground.args = {
 	mobileBreakpoint: 1024,
+	ariaLabel: "Main Navigation",
 };
 
 Playground.argTypes = {
 	mobileBreakpoint: {
 		name: "Mobile Breakpoint",
 		control: { type: "number" },
+	},
+	ariaLabel: {
+		name: "Navigation Label",
+		control: { type: "text" },
 	},
 };
