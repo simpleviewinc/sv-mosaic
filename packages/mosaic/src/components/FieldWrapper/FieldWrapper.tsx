@@ -69,6 +69,7 @@ const typesWithRealLabel: FieldDef["type"][] = [
 	"text",
 	"textEditor",
 	"time",
+	"toggle",
 ];
 
 const FieldWrapper = (props: MosaicFieldProps<any>): ReactElement => {

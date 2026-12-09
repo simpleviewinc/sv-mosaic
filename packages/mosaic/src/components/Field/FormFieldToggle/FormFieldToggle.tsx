@@ -20,17 +20,22 @@ const FormFieldToggle = (
 		disabled,
 		skeleton,
 		instructionTextId,
+		id,
 	} = props;
 
 	if (skeleton) {
 		return <FormFieldSwitchSkeleton />;
 	}
 
+	const hasFieldLabel = Boolean(fieldDef?.label) && !fieldDef?.hideLabel;
+
 	return (
 		<Toggle
+			id={id}
 			disabled={disabled}
 			checked={value}
 			label={fieldDef?.inputSettings?.toggleLabel}
+			useAriaLabel={!hasFieldLabel}
 			onChange={onChange}
 			onBlur={onBlur}
 			describedById={instructionTextId}

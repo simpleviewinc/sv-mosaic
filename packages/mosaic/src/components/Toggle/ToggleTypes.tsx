@@ -12,6 +12,12 @@ export interface ToggleProps {
    */
 	disabled?: boolean;
 	/**
+	 * Id applied to the switch input. When omitted, a React id is generated.
+	 * Form fields should pass the Field-provided `${name}-input` id so the
+	 * outer field label can associate via htmlFor.
+	 */
+	id?: string;
+	/**
    * Significant name related to its toggle switch.
    */
 	label: string;
@@ -23,6 +29,11 @@ export interface ToggleProps {
    * Indicates whether the toggle switch is required or not.
    */
 	required?: boolean;
+	/**
+	 * When true (default), the visible label is also applied as aria-label.
+	 * Set false when a surrounding field label already names the control.
+	 */
+	useAriaLabel?: boolean;
 	/**
 	 * Change function inherit from the FormFieldToggle parent component.
 	 */
