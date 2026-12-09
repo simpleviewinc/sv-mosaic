@@ -7,7 +7,7 @@ import React from "react";
 import type { ControlWithComponent, TextEditorInputSettings } from "../../FormFieldTextEditorTypes";
 
 import { MenuItemLabel, MenuItemShortcut, StyledMenuItem } from "../../FormFieldTextEditor.styled";
-import { getShortcutText, Shortcut } from "../Shortcut";
+import { getAriaKeyShortcuts, Shortcut } from "../Shortcut";
 import type { MenuItemProps } from "@root/components/MenuItem";
 
 type ControlHeadingProps = Omit<ControlWithComponent, "component"> & MenuItemProps & {
@@ -37,7 +37,7 @@ export function ControlHeading({
 			onClick={onClick}
 			$active={editor.isActive("heading", { level })}
 			{...props}
-			aria-keyshortcuts={shortcut ? getShortcutText(shortcut) : undefined}
+			aria-keyshortcuts={shortcut ? getAriaKeyShortcuts(shortcut) : undefined}
 		>
 			<MenuItemLabel>
 				{React.createElement(`h${level}`, null, `Heading ${level}`)}
@@ -71,7 +71,7 @@ export function ControlNormalText({
 			onClick={onClick}
 			$active={editor.isActive("paragraph")}
 			{...props}
-			aria-keyshortcuts={shortcut ? getShortcutText(shortcut) : undefined}
+			aria-keyshortcuts={shortcut ? getAriaKeyShortcuts(shortcut) : undefined}
 		>
 			<MenuItemLabel>Normal Text</MenuItemLabel>
 			{shortcut && (

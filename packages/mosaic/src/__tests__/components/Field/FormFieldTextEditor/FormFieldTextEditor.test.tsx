@@ -9,6 +9,7 @@ import type { FieldDefBase, MosaicFieldProps } from "@root/components";
 
 import FormFieldTestType from "../FormFieldTestType";
 import { FormFieldTextEditor } from "@root/components/Field/FormFieldTextEditor/FormFieldTextEditor";
+import { getAriaKeyShortcuts } from "@root/components/Field/FormFieldTextEditor/Toolbar/Shortcut";
 import Label from "@root/components/FieldWrapper/Label";
 import testIds from "@root/utils/testIds";
 
@@ -791,16 +792,32 @@ describe(__dirname, () => {
 		await user.click(screen.getByRole("button", { name: "More alignment" }));
 		const alignRight = screen.getByRole("menuitem", { name: "Align Right" });
 		expect(alignRight).not.toHaveAttribute("aria-selected");
-		expect(alignRight).toHaveAttribute("aria-keyshortcuts", "Ctrl+Shift+R");
+		expect(alignRight).toHaveAttribute("aria-keyshortcuts", "Control+Shift+R");
 		await user.keyboard("{Escape}");
 
 		await user.click(screen.getByRole("button", { name: "Normal Text" }));
 		const heading1 = screen.getByRole("menuitem", { name: "Heading 1" });
 		const normalText = screen.getByRole("menuitem", { name: "Normal Text" });
 		expect(heading1).not.toHaveAttribute("aria-selected");
-		expect(heading1).toHaveAttribute("aria-keyshortcuts", "Ctrl+Alt+1");
+		expect(heading1).toHaveAttribute("aria-keyshortcuts", "Control+Alt+1");
 		expect(normalText).not.toHaveAttribute("aria-selected");
-		expect(normalText).toHaveAttribute("aria-keyshortcuts", "Ctrl+Alt+0");
+		expect(normalText).toHaveAttribute("aria-keyshortcuts", "Control+Alt+0");
+	});
+
+	it("should map shortcut definitions to canonical aria-keyshortcuts names for PC and Mac", () => {
+		const userAgentSpy = vi.spyOn(window.navigator, "userAgent", "get");
+		try {
+			userAgentSpy.mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Shift+R", mac: "Cmd+Shift+R" })).toBe("Control+Shift+R");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Alt+0", mac: "Cmd+Alt+0" })).toBe("Control+Alt+0");
+
+			userAgentSpy.mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Shift+R", mac: "Cmd+Shift+R" })).toBe("Meta+Shift+R");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Shift+R", mac: "⌘+⇧+R" })).toBe("Meta+Shift+R");
+			expect(getAriaKeyShortcuts({ pc: "Ctrl+Alt+0", mac: "⌃+⌥+0" })).toBe("Control+Alt+0");
+		} finally {
+			userAgentSpy.mockRestore();
+		}
 	});
 
 	// TODO: assert styles when we've migrated to emotion

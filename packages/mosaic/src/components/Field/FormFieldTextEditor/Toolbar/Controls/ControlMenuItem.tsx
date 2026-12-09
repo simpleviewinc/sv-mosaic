@@ -7,7 +7,7 @@ import type { ControlWithProps, TextEditorInputSettings } from "../../FormFieldT
 
 import { MenuItemLabel, MenuItemShortcut, StyledMenuItem } from "../../FormFieldTextEditor.styled";
 import testIds from "@root/utils/testIds";
-import { getShortcutText, Shortcut } from "../Shortcut";
+import { getAriaKeyShortcuts, Shortcut } from "../Shortcut";
 import type { MenuItemProps } from "@root/components/MenuItem";
 
 type ControlMenuItemProps = ControlWithProps & MenuItemProps & {
@@ -40,7 +40,7 @@ export function ControlMenuItem({
 			onClick={onClick}
 			$active={editor.isActive(name)}
 			data-testid={`${testIds.TEXT_EDITOR_CONTROL}:${name}`}
-			aria-keyshortcuts={shortcut ? getShortcutText(shortcut) : undefined}
+			aria-keyshortcuts={shortcut ? getAriaKeyShortcuts(shortcut) : undefined}
 		>
 			<MenuItemLabel>
 				{Icon && <Icon />}
