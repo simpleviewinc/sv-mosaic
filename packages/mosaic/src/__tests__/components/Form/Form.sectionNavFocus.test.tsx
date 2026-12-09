@@ -57,12 +57,12 @@ function getSectionToggle(title: string) {
 }
 
 /**
- * Finds the SideNav link (button) for the given label, scoped to the nav
+ * Finds the SideNav link for the given label, scoped to the nav
  * so it isn't confused with the section heading that shares the same text.
  */
 function getNavLink(label: string) {
-	const navWrapper = screen.getByTestId("section-wrapper");
-	const link = within(navWrapper).getByText(label).closest("button");
+	const nav = screen.getByRole("navigation", { hidden: true });
+	const link = within(nav).getByText(label).closest("a");
 
 	if (!link) {
 		throw new Error(`could not find a nav link for "${label}"`);
@@ -126,8 +126,8 @@ describe("Form section nav focus management", () => {
 
 		const navLink = getNavLink("Section B");
 
-		// The SideNav item is a real <button> (no href), so Enter/Space are its
-		// native activation keys — pin the keyboard path, not just fireEvent.click.
+		// The SideNav item is a real <a href>, so Enter is its native
+		// activation key — pin the keyboard path, not just fireEvent.click.
 		navLink.focus();
 		expect(document.activeElement).toBe(navLink);
 
@@ -137,16 +137,25 @@ describe("Form section nav focus management", () => {
 		expect(document.activeElement).not.toBe(navLink);
 	});
 
-	it("moves focus when a section nav link is activated with Space", async () => {
-		const user = userEvent.setup();
+	it("renders section nav items as anchor links inside a list within a named navigation landmark", () => {
 		render(<TestForm />);
 
-		const navLink = getNavLink("Section B");
-		navLink.focus();
+		const nav = screen.getByRole("navigation", { hidden: true });
+		expect(nav).toHaveAttribute("aria-label", "Form sections");
+		const list = within(nav).getByRole("list", { hidden: true });
+		const listItems = within(list).getAllByRole("listitem", { hidden: true });
+		expect(listItems).toHaveLength(2);
 
-		await user.keyboard(" ");
+		const linkA = getNavLink("Section A");
+		const linkB = getNavLink("Section B");
 
-		expect(document.activeElement).toBe(getSectionToggle("Section B"));
+		const hrefA = linkA.getAttribute("href");
+		const hrefB = linkB.getAttribute("href");
+
+		expect(hrefA).toMatch(/^#section-.*-section-a$/);
+		expect(hrefB).toMatch(/^#section-.*-section-b$/);
+		expect(document.getElementById(hrefA.slice(1))).toBeInTheDocument();
+		expect(document.getElementById(hrefB.slice(1))).toBeInTheDocument();
 	});
 
 	it("expands a collapsed section before moving focus to its header button", async () => {
@@ -201,7 +210,7 @@ describe("Form section nav focus management", () => {
 		await user.keyboard("{Enter}");
 
 		expect(document.activeElement).toBe(getSectionToggle("Section B"));
-		expect(navLink).toHaveAttribute("type", "button");
+		expect(navLink.tagName).toBe("A");
 		expect(onSubmit).not.toHaveBeenCalled();
 
 		await user.keyboard("{Enter}");

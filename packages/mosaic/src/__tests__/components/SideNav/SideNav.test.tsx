@@ -146,4 +146,40 @@ describe("SideNav component", () => {
 		expect(getByText("10")).toBeDefined();
 		expect(getByText("5")).toBeDefined();
 	});
+
+	it("should set aria-current='true' only on the active item and update when selection changes", () => {
+		const accountsButton = screen.getByRole("button", { name: "Accounts" });
+		const homeButton = screen.getByRole("button", { name: "Home" });
+
+		expect(accountsButton).toHaveAttribute("aria-current", "true");
+		expect(homeButton).not.toHaveAttribute("aria-current");
+
+		fireEvent.click(homeButton);
+
+		expect(homeButton).toHaveAttribute("aria-current", "true");
+		expect(accountsButton).not.toHaveAttribute("aria-current");
+	});
+
+	it("should render items with attrs.href as anchor links with aria-current when active", () => {
+		render(
+			<SideNav
+				label="Sections"
+				active="sec-1"
+				items={[[
+					{ label: "Section 1", name: "sec-1", attrs: { href: "#sec-1" } },
+					{ label: "Section 2", name: "sec-2", attrs: { href: "#sec-2" } },
+				]]}
+			/>,
+		);
+
+		const nav = screen.getByRole("navigation", { name: "Sections" });
+		const link1 = screen.getByRole("link", { name: "Section 1" });
+		const link2 = screen.getByRole("link", { name: "Section 2" });
+
+		expect(nav).toContainElement(link1);
+		expect(link1).toHaveAttribute("href", "#sec-1");
+		expect(link1).toHaveAttribute("aria-current", "true");
+		expect(link2).toHaveAttribute("href", "#sec-2");
+		expect(link2).not.toHaveAttribute("aria-current");
+	});
 });

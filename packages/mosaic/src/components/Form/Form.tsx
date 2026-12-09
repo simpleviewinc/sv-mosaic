@@ -235,7 +235,10 @@ const Form = ({
 	const sideNavItems: Item[] = useMemo(() => shownSections.map(({ title, id }) => ({
 		label: title,
 		name: id,
-	})), [shownSections]);
+		attrs: {
+			href: `#section-${formId}-${id}`,
+		},
+	})), [formId, shownSections]);
 
 	const submitWarningContent = typeof state.submitWarning === "object" ? (
 		<>
