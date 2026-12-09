@@ -22,6 +22,15 @@ async function setup(props: Partial<ButtonRowProps> = {}) {
 }
 
 describe(__dirname, () => {
+	it("should not give the row a toolbar role, since it has no arrow key navigation", async () => {
+		await setup({ buttons: buttonDefs });
+
+		expect(screen.getByTestId(testIds.BUTTON_ROW)).not.toHaveAttribute("role");
+		expect(screen.queryByRole("toolbar")).toBeNull();
+		expect(screen.getByRole("button", { name: "Button 1" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Button 2" })).toBeInTheDocument();
+	});
+
 	it("should render a row of buttons by button definition", async () => {
 		await setup({ buttons: buttonDefs });
 
