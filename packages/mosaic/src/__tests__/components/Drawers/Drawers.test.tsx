@@ -93,6 +93,63 @@ describe(__dirname, () => {
 		expect(dialog).toHaveAttribute("aria-labelledby", heading.id);
 	});
 
+	describe("dialog name when focus enters the dialog", () => {
+		function recordFocusEntry() {
+			const entries: { name: string | null; from: Element | null; dialog: Element | null }[] = [];
+			const onFocusIn = (event: FocusEvent) => {
+				const dialog = (event.target as Element).closest("[role=\"dialog\"]");
+				const titleId = dialog?.getAttribute("aria-labelledby");
+				entries.push({
+					name: titleId ? document.getElementById(titleId)?.textContent ?? null : dialog?.getAttribute("aria-label") ?? null,
+					from: event.relatedTarget as Element | null,
+					dialog,
+				});
+			};
+			document.addEventListener("focusin", onFocusIn);
+			onTestFinished(() => document.removeEventListener("focusin", onFocusIn));
+
+			return entries;
+		}
+
+		it("does not expose an unnamed dialog while the drawer opens", async () => {
+			const entries = recordFocusEntry();
+			await setup({ drawers: [drawers[0]], children: () => <Top title="New Form" /> });
+
+			const heading = await screen.findByRole("heading", { name: "New Form" });
+			await waitFor(() => expect(heading).toHaveFocus());
+
+			const dialogEntries = entries.filter((entry) => entry.dialog);
+			expect(dialogEntries).toHaveLength(1);
+			expect(dialogEntries[0].name).toBe("New Form");
+			expect(dialogEntries[0].dialog?.contains(dialogEntries[0].from)).toBe(false);
+		});
+
+		it("names the nested dialog before focus enters it", async () => {
+			const titled = [{ title: "New Form" }, { title: "Sub-Form" }];
+			const { rerender } = await act(async () => render(
+				<Drawers drawers={[titled[0]]}>
+					{(drawer) => <Top title={drawer.title} />}
+				</Drawers>,
+			));
+			await waitFor(() => expect(screen.getByRole("heading", { name: "New Form" })).toHaveFocus());
+
+			const entries = recordFocusEntry();
+			rerender(
+				<Drawers drawers={titled}>
+					{(drawer) => <Top title={drawer.title} />}
+				</Drawers>,
+			);
+
+			const heading = await screen.findByRole("heading", { name: "Sub-Form" });
+			await waitFor(() => expect(heading).toHaveFocus());
+
+			const dialogEntries = entries.filter((entry) => entry.dialog);
+			expect(dialogEntries).toHaveLength(1);
+			expect(dialogEntries[0].name).toBe("Sub-Form");
+			expect(dialogEntries[0].dialog?.contains(dialogEntries[0].from)).toBe(false);
+		});
+	});
+
 	it("focuses the dialog when it has no focusable content", async () => {
 		await setup({ drawers: [drawers[0]] });
 
@@ -141,7 +198,7 @@ describe(__dirname, () => {
 		const { rerender } = await setup({ drawers: [drawers[0]] });
 		const dialog = await screen.findByRole("dialog");
 		await waitFor(() => expect(dialog).toHaveFocus());
-		await waitFor(() => expect(dialog).toHaveClass("open"));
+		await waitFor(() => expect(dialog.closest(".MuiDrawer-paper")).toHaveClass("open"));
 
 		rerender(
 			<Drawers drawers={[drawers[0]]}>
@@ -159,7 +216,7 @@ describe(__dirname, () => {
 
 			const dialog = await screen.findByRole("dialog");
 			await waitFor(() => expect(dialog).toHaveFocus());
-			await waitFor(() => expect(dialog).toHaveClass("open"));
+			await waitFor(() => expect(dialog.closest(".MuiDrawer-paper")).toHaveClass("open"));
 
 			// Browsers refuse focus on display: none elements; jsdom does not.
 			vi.spyOn(screen.getByText("Hidden"), "focus").mockImplementation(() => undefined);
@@ -178,6 +235,14 @@ describe(__dirname, () => {
 			act(() => screen.getByTestId("sentinelEnd").focus());
 
 			expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
+		});
+
+		it("moves focus to the named dialog when no control is rendered", async () => {
+			await setupWrap(<button style={{ display: "none" }}>Hidden</button>);
+
+			act(() => screen.getByTestId("sentinelEnd").focus());
+
+			expect(screen.getByRole("dialog", { name: "Drawer" })).toHaveFocus();
 		});
 
 		it("moves focus from the start sentinel to the last rendered control", async () => {
@@ -241,7 +306,7 @@ describe(__dirname, () => {
 		const { rerender } = await setup();
 
 		const drawer1 = await screen.findByText("Drawer 1");
-		const drawer2 = await screen.findByText("Drawer 2");
+		const drawer2 = (await screen.findByText("Drawer 2")).closest(".MuiDrawer-paper");
 
 		expect(drawer1).toBeInTheDocument();
 		expect(drawer2).toBeInTheDocument();

@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { useEffect, useState } from "react";
 
 const tabbableSelector = [
@@ -68,9 +69,10 @@ function getRenderedTabbables(root: HTMLElement) {
  * query), focus stays on the trap's sentinel node outside the paper.
  *
  * Returns a ref for the modal paper. While `enabled`, focus that is left on a
- * sentinel moves to the first or last rendered control in the paper.
+ * sentinel moves to the first or last rendered control in the paper. With no
+ * rendered control, focus moves to `fallbackRef` if it is set, else the paper.
  */
-function useVisibleFocusWrap(enabled: boolean) {
+function useVisibleFocusWrap(enabled: boolean, fallbackRef?: RefObject<HTMLElement | null>) {
 	const [paper, setPaper] = useState<HTMLElement | null>(null);
 
 	useEffect(() => {
@@ -87,12 +89,12 @@ function useVisibleFocusWrap(enabled: boolean) {
 
 			const tabbables = getRenderedTabbables(paper);
 			const target = active.matches(endSentinelSelector) ? tabbables[0] : tabbables[tabbables.length - 1];
-			(target ?? paper).focus();
+			(target ?? fallbackRef?.current ?? paper).focus();
 		};
 
 		doc.addEventListener("focusin", onFocusIn);
 		return () => doc.removeEventListener("focusin", onFocusIn);
-	}, [enabled, paper]);
+	}, [enabled, paper, fallbackRef]);
 
 	return setPaper;
 }
