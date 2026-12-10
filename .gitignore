@@ -15,8 +15,3 @@ packages/mosaic/dist/*
 packages/storybook/storybook-static
 
 *storybook.log
-
-# Local-only QA tooling (do not commit)
-.guidepup-qa/
-packages/nvda-qa/
-tools/
