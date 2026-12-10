@@ -18,15 +18,20 @@ const Dialog = (props: DialogProps): ReactElement => {
 		open,
 		buttons,
 		onClose,
+		"aria-describedby": ariaDescribedBy,
 	} = props;
+
+	const titleId = React.useId();
 
 	return (
 		<StyledDialog
 			open={open}
 			onClose={onClose ? () => onClose() : undefined}
 			PaperComponent={StyledPopperPaper}
+			aria-labelledby={titleId}
+			{...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
 		>
-			<StyledDialogTitle>{dialogTitle}</StyledDialogTitle>
+			<StyledDialogTitle attrs={{ id: titleId }}>{dialogTitle}</StyledDialogTitle>
 			<DialogContent>{children}</DialogContent>
 			<DialogActions>
 				<ButtonRow buttons={buttons} />

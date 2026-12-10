@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { ReactElement } from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 // Components
 import Dialog from "#mosaic/components/Dialog";
@@ -11,8 +11,15 @@ export default {
 	title: "Components/Dialog",
 };
 
-export const Playground = ({ dialogContent, dialogTitle, primaryBtnLabel, secondaryBtnLabel }: typeof Playground.args): ReactElement => {
+export const Playground = ({
+	dialogContent,
+	dialogTitle,
+	primaryBtnLabel,
+	secondaryBtnLabel,
+	linkDescription,
+}: typeof Playground.args): ReactElement => {
 	const [open, setOpen] = useState(false);
+	const dialogDescriptionId = useId();
 
 	const handleClickOpen = () => {
 		setOpen(true);
@@ -56,8 +63,13 @@ export const Playground = ({ dialogContent, dialogTitle, primaryBtnLabel, second
 				open={open}
 				buttons={buttons}
 				onClose={handleClose}
+				aria-describedby={linkDescription ? dialogDescriptionId : undefined}
 			>
-				{dialogContent}
+				{linkDescription ? (
+					<p id={dialogDescriptionId}>{dialogContent}</p>
+				) : (
+					dialogContent
+				)}
 			</Dialog>
 		</>
 	);
@@ -72,6 +84,7 @@ Address Information`,
 	dialogTitle: "Dialog title",
 	primaryBtnLabel: "Apply",
 	secondaryBtnLabel: "Cancel",
+	linkDescription: true,
 };
 
 Playground.argTypes = {
@@ -86,5 +99,8 @@ Playground.argTypes = {
 	},
 	secondaryBtnLabel: {
 		name: "Secondary Button Label",
+	},
+	linkDescription: {
+		name: "Link Description (aria-describedby)",
 	},
 };
