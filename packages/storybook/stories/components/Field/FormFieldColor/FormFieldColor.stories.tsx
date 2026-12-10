@@ -18,6 +18,7 @@ export const Playground = ({
 	prepopData,
 	instructionText,
 	forceInstructionTooltip,
+	helperText,
 }: typeof Playground.args): ReactElement => {
 	const controller = useForm({ data: prepop ? prepopData : {} });
 	const { state, handleSubmit } = controller;
@@ -34,9 +35,10 @@ export const Playground = ({
 					disabled,
 					instructionText,
 					forceInstructionTooltip,
+					helperText,
 				},
 			],
-		[label, hideLabel, required, disabled, instructionText, forceInstructionTooltip],
+		[label, hideLabel, required, disabled, instructionText, forceInstructionTooltip, helperText],
 	);
 
 	return (
