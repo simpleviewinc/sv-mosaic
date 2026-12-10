@@ -78,33 +78,53 @@ describe(__dirname, () => {
 		// TODO: assert background colour when we've migrated to emotion
 	});
 
-	it("should not set aria-selected on a display-only chip", async () => {
+	it("should not set aria-selected or aria-pressed on a display-only chip", async () => {
 		await setup();
 
-		expect(screen.getByTestId(testIds.CHIP)).not.toHaveAttribute("aria-selected");
+		const chip = screen.getByTestId(testIds.CHIP);
+		expect(chip).not.toHaveAttribute("aria-selected");
+		expect(chip).not.toHaveAttribute("aria-pressed");
 	});
 
-	it("should not set aria-selected on a deletable non-clickable chip", async () => {
+	it("should not set aria-selected or aria-pressed on a deletable non-clickable chip and should name the delete button", async () => {
 		await setup({ onDelete: vi.fn() });
 
-		expect(screen.getByTestId(testIds.CHIP)).not.toHaveAttribute("aria-selected");
+		const chip = screen.getByTestId(testIds.CHIP);
+		expect(chip).not.toHaveAttribute("aria-selected");
+		expect(chip).not.toHaveAttribute("aria-pressed");
+		expect(screen.getByRole("button", { name: "Remove My Chip" })).toBeInTheDocument();
 	});
 
-	it("should set aria-selected=false on an unselected clickable chip", async () => {
+	it("should set aria-pressed=false and omit aria-selected on an unselected clickable chip", async () => {
 		await setup({ onClick: vi.fn() });
 
-		expect(screen.getByTestId(testIds.CHIP)).toHaveAttribute("aria-selected", "false");
+		const chip = screen.getByRole("button", { name: "My Chip" });
+		expect(chip).toHaveAttribute("aria-pressed", "false");
+		expect(chip).not.toHaveAttribute("aria-selected");
 	});
 
-	it("should set aria-selected=true on a selected clickable chip", async () => {
+	it("should set aria-pressed=true and omit aria-selected on a selected clickable chip", async () => {
 		await setup({ onClick: vi.fn(), selected: true });
 
-		expect(screen.getByTestId(testIds.CHIP)).toHaveAttribute("aria-selected", "true");
+		const chip = screen.getByRole("button", { name: "My Chip" });
+		expect(chip).toHaveAttribute("aria-pressed", "true");
+		expect(chip).not.toHaveAttribute("aria-selected");
 	});
 
-	it("should set aria-selected=true on an explicitly selected display-only chip", async () => {
+	it("should announce selected via visually hidden text and omit aria-selected on an explicitly selected display-only chip", async () => {
 		await setup({ selected: true });
 
-		expect(screen.getByTestId(testIds.CHIP)).toHaveAttribute("aria-selected", "true");
+		const chip = screen.getByTestId(testIds.CHIP);
+		expect(chip).not.toHaveAttribute("aria-selected");
+		expect(chip).not.toHaveAttribute("aria-pressed");
+		expect(chip).toHaveTextContent("My Chip, selected");
+	});
+
+	it("should keep aria-selected and omit aria-pressed when role is option", async () => {
+		await setup({ onClick: vi.fn(), role: "option", selected: true });
+
+		const chip = screen.getByRole("option", { name: "My Chip" });
+		expect(chip).toHaveAttribute("aria-selected", "true");
+		expect(chip).not.toHaveAttribute("aria-pressed");
 	});
 });

@@ -91,7 +91,7 @@ describe(__dirname, () => {
 		}
 	});
 
-	it("should not set aria-selected on deletable chips", async () => {
+	it("should not set aria-selected on deletable chips and should name each delete button", async () => {
 		await setup({
 			onDelete: vi.fn(),
 			options: mockOptions.slice(0, 3),
@@ -99,6 +99,11 @@ describe(__dirname, () => {
 
 		for (const chip of screen.getAllByTestId(testIds.CHIP)) {
 			expect(chip).not.toHaveAttribute("aria-selected");
+			expect(chip).not.toHaveAttribute("aria-pressed");
+		}
+
+		for (const option of mockOptions.slice(0, 3)) {
+			expect(screen.getByRole("button", { name: `Remove ${option.label}` })).toBeInTheDocument();
 		}
 	});
 });

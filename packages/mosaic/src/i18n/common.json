@@ -12,7 +12,8 @@
 		"type": "Type",
 		"remove": "Remove",
 		"save": "Save",
-		"select": "Select"
+		"select": "Select",
+		"selected": "selected"
 	},
 	"es" : {
 		"apply": "Aplicar",
