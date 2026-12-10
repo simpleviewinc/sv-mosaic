@@ -65,7 +65,7 @@ export class BasePage {
 		this.error = page.getByTestId("mos:Field:error");
 		this.errorIcon = page.locator("[data-testid='error-icon-test-id']");
 		this.checkboxTestIdLocator = page.locator(`[data-testid='${testIds.CHECKBOX_WRAPPER}'] input`);
-		this.tooltip = page.locator("[role='tooltip']");
+		this.tooltip = page.getByRole("tooltip");
 		this.checkboxLabel = page.locator("[data-testid='label-test-id']");
 		this.showStateLocator = page.getByTestId(testIds.FORM_STATE);
 		this.menuItem = page.locator("[role='menuitem']");
