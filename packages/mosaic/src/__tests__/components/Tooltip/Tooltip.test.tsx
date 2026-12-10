@@ -42,7 +42,7 @@ describe("Tooltip component", () => {
 		const describedById = anchor.getAttribute("aria-describedby");
 		expect(describedById).toBeTruthy();
 
-		const tooltipEl = document.getElementById(describedById!);
+		const tooltipEl = document.getElementById(describedById ?? "");
 		expect(tooltipEl).toBeInTheDocument();
 		expect(tooltipEl).toHaveAttribute("role", "tooltip");
 		expect(tooltipEl).toHaveTextContent("Default tooltip test");
