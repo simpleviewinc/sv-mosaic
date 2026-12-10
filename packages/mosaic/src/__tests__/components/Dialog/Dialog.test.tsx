@@ -31,6 +31,54 @@ describe(__dirname, () => {
 		expect(screen.queryByText("My Content")).toBeInTheDocument();
 	});
 
+	it("should name the dialog from its title via aria-labelledby", async () => {
+		await setup();
+
+		const dialog = screen.getByRole("dialog");
+		const title = screen.getByRole("heading", { name: "My Dialog", level: 3 });
+		expect(dialog).toHaveAttribute("aria-labelledby", title.id);
+		expect(title.id).toBeTruthy();
+		expect(dialog).toHaveAccessibleName("My Dialog");
+		expect(dialog).not.toHaveAttribute("aria-describedby");
+	});
+
+	it("should forward aria-describedby when provided", async () => {
+		await setup({
+			"aria-describedby": "dialog-description",
+			children: <p id="dialog-description">Describes the dialog.</p>,
+		});
+
+		const dialog = screen.getByRole("dialog");
+		expect(dialog).toHaveAttribute("aria-describedby", "dialog-description");
+		expect(dialog).toHaveAccessibleDescription("Describes the dialog.");
+	});
+
+	it("should give each dialog its own title id", async () => {
+		await act(async () => render(
+			<>
+				<Dialog dialogTitle="First Dialog" open>
+					First
+				</Dialog>
+				<Dialog dialogTitle="Second Dialog" open>
+					Second
+				</Dialog>
+			</>,
+		));
+
+		// MUI hides the lower modal from the a11y tree while another is open;
+		// include hidden nodes so both title ids can be compared.
+		const firstTitle = screen.getByRole("heading", { name: "First Dialog", level: 3, hidden: true });
+		const secondTitle = screen.getByRole("heading", { name: "Second Dialog", level: 3, hidden: true });
+		expect(firstTitle.id).toBeTruthy();
+		expect(secondTitle.id).toBeTruthy();
+		expect(firstTitle.id).not.toBe(secondTitle.id);
+
+		const dialogs = screen.getAllByRole("dialog", { hidden: true });
+		expect(dialogs).toHaveLength(2);
+		expect(dialogs[0]).toHaveAttribute("aria-labelledby", firstTitle.id);
+		expect(dialogs[1]).toHaveAttribute("aria-labelledby", secondTitle.id);
+	});
+
 	it("should render a list of buttons", async () => {
 		const onClickMock1 = vi.fn();
 		const onClickMock2 = vi.fn();
