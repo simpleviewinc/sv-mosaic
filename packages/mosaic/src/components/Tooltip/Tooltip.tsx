@@ -28,6 +28,7 @@ const Tooltip = (props: TooltipProps): ReactElement => {
 	return (
 		<TooltipPopper
 			open={open}
+			keepMounted
 			anchorEl={anchorEl}
 			placement={placement}
 			modifiers={tooltipOffset}

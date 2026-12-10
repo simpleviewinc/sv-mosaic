@@ -33,15 +33,36 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Tooltip component", () => {
-	it("should render a regular tooltip", async () => {
+	it("should keep the tooltip mounted and hidden at rest so aria-describedby resolves", () => {
 		const tooltip = render(
 			<TooltipTest text="Default tooltip test" />,
 		);
 
-		fireEvent.mouseOver(tooltip.getByTestId("MoreVertIcon"));
+		const anchor = tooltip.getByTestId("MoreVertIcon");
+		const describedById = anchor.getAttribute("aria-describedby");
+		expect(describedById).toBeTruthy();
 
-		expect(
-			await tooltip.findByText("Default tooltip test"),
-		).toBeInTheDocument();
+		const tooltipEl = document.getElementById(describedById ?? "");
+		expect(tooltipEl).toBeInTheDocument();
+		expect(tooltipEl).toHaveAttribute("role", "tooltip");
+		expect(tooltipEl).toHaveTextContent("Default tooltip test");
+		expect(tooltipEl).not.toBeVisible();
+	});
+
+	it("should show on hover and remain mounted but hidden on mouse leave", async () => {
+		const tooltip = render(
+			<TooltipTest text="Default tooltip test" />,
+		);
+
+		const anchor = tooltip.getByTestId("MoreVertIcon");
+		const tooltipEl = tooltip.getByTestId("tooltip-test-id");
+		expect(tooltipEl).not.toBeVisible();
+
+		fireEvent.mouseEnter(anchor);
+		expect(await tooltip.findByText("Default tooltip test")).toBeVisible();
+
+		fireEvent.mouseLeave(anchor);
+		expect(tooltipEl).toBeInTheDocument();
+		expect(tooltipEl).not.toBeVisible();
 	});
 });
