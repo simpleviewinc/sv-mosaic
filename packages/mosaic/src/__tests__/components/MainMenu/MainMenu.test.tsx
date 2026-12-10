@@ -64,11 +64,20 @@ describe("MainMenu landmark label", () => {
 		expect(screen.queryByRole("navigation", { name: "Main Navigation" })).toBeNull();
 	});
 
+	it("falls back to Main Navigation when ariaLabel is empty or whitespace", () => {
+		renderMenu({ ariaLabel: "   " });
+
+		expect(screen.getByRole("navigation", { name: "Main Navigation" })).toHaveAttribute(
+			"aria-label",
+			"Main Navigation",
+		);
+	});
+
 	it("keeps existing menu interaction after labeling the landmark", () => {
 		const onNav = vi.fn();
 		renderMenu({ onNav });
 
-		fireEvent.click(screen.getByText("Home"));
+		fireEvent.click(screen.getByRole("button", { name: "Home" }));
 
 		expect(onNav).toHaveBeenCalled();
 		expect(onNav.mock.calls[0][0].item.name).toBe("home");

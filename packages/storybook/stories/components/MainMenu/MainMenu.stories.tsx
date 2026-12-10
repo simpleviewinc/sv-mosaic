@@ -211,7 +211,8 @@ export const Playground = ({
 
 Playground.args = {
 	mobileBreakpoint: 1024,
-	ariaLabel: "Main Navigation",
+	// Undefined so Playground exercises MainMenu's built-in "Main Navigation" default.
+	ariaLabel: undefined as string | undefined,
 };
 
 Playground.argTypes = {

@@ -19,13 +19,14 @@ export function MainMenuPrimary({
 	onVariantChange,
 	zIndex,
 	onClose,
-	ariaLabel = "Main Navigation",
+	ariaLabel,
 }: MainMenuProps) {
 	const [stack, setStack] = useState<MainMenuStackPanel[]>([]);
 	const currentPanel = stack[stack.length - 1];
 	const collapsed = variant === "icons_only";
 	const isMobileVariant = variant === "mobile";
 	const hidden = variant === "hidden" || isMobileVariant;
+	const resolvedAriaLabel = ariaLabel?.trim() || "Main Navigation";
 
 	const [topItems, bottomItems] = useMemo<MainMenuItemRootDef[][]>(() => {
 		const topItems: MainMenuItemRootDef[] = [];
@@ -116,7 +117,7 @@ export function MainMenuPrimary({
 				$collapsed={collapsed}
 				$hidden={hidden}
 				$zIndex={zIndex}
-				aria-label={ariaLabel}
+				aria-label={resolvedAriaLabel}
 			>
 				{currentPanel && !hidden && (
 					<StyledBackdrop onClick={clearStack} />
