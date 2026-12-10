@@ -15,7 +15,7 @@ const Toggle = ({
 	labelPlacement = "end",
 	required = false,
 	disabled = false,
-	useAriaLabel = true,
+	applyLabelAsAriaLabel = true,
 	onChange,
 	onBlur,
 	describedById,
@@ -37,7 +37,7 @@ const Toggle = ({
 					id={id}
 					disabled={disabled}
 					checked={checked}
-					ariaLabel={useAriaLabel ? (label || undefined) : undefined}
+					ariaLabel={applyLabelAsAriaLabel ? (label || undefined) : undefined}
 					onChange={(e) => onChange && onChange(e.target.checked)}
 					onBlur={(e) => onBlur && onBlur(e.target.checked)}
 					describedById={describedById}

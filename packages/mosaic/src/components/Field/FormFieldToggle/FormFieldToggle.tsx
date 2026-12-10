@@ -28,14 +28,15 @@ const FormFieldToggle = (
 	}
 
 	const hasFieldLabel = Boolean(fieldDef?.label) && !fieldDef?.hideLabel;
+	const switchId = id ?? (fieldDef?.name ? `${fieldDef.name}-input` : undefined);
 
 	return (
 		<Toggle
-			id={id}
+			id={switchId}
 			disabled={disabled}
 			checked={value}
 			label={fieldDef?.inputSettings?.toggleLabel}
-			useAriaLabel={!hasFieldLabel}
+			applyLabelAsAriaLabel={!hasFieldLabel}
 			onChange={onChange}
 			onBlur={onBlur}
 			describedById={instructionTextId}

@@ -88,6 +88,29 @@ describe("FormFieldToggle component", () => {
 		expect(getByText("Field label").closest("label")).toHaveAttribute("for", "toggle-input");
 	});
 
+	it("should default the switch id from the field name when id is omitted", () => {
+		const fieldDef = {
+			label: "Field label",
+			type: "toggle" as const,
+			name: "toggle",
+			inputSettings: {
+				toggleLabel: "Toggle switch label",
+			},
+		};
+
+		render(
+			<FieldWrapper fieldDef={fieldDef} value={false}>
+				<FormFieldToggle fieldDef={fieldDef} value={false} />
+			</FieldWrapper>,
+		);
+
+		const toggle = getByRole("switch", { name: "Field label" }) as HTMLInputElement;
+
+		expect(toggle).toHaveAttribute("id", "toggle-input");
+		expect(toggle).not.toHaveAttribute("aria-label");
+		expect(getByText("Field label").closest("label")).toHaveAttribute("for", "toggle-input");
+	});
+
 	it("should toggle when the field label is clicked", () => {
 		render(<FormFieldToggleExample />);
 

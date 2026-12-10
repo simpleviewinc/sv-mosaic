@@ -82,12 +82,12 @@ describe("Toggle component", () => {
 		expect(toggle.checked).toBe(false);
 	});
 
-	it("should omit aria-label when useAriaLabel is false", () => {
+	it("should omit aria-label when applyLabelAsAriaLabel is false", () => {
 		render(
 			<Toggle
 				id="featured-input"
 				label="To the side"
-				useAriaLabel={false}
+				applyLabelAsAriaLabel={false}
 				checked={false}
 			/>,
 		);
