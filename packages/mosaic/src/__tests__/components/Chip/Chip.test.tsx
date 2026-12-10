@@ -77,4 +77,34 @@ describe(__dirname, () => {
 
 		// TODO: assert background colour when we've migrated to emotion
 	});
+
+	it("should not set aria-selected on a display-only chip", async () => {
+		await setup();
+
+		expect(screen.getByTestId(testIds.CHIP)).not.toHaveAttribute("aria-selected");
+	});
+
+	it("should not set aria-selected on a deletable non-clickable chip", async () => {
+		await setup({ onDelete: vi.fn() });
+
+		expect(screen.getByTestId(testIds.CHIP)).not.toHaveAttribute("aria-selected");
+	});
+
+	it("should set aria-selected=false on an unselected clickable chip", async () => {
+		await setup({ onClick: vi.fn() });
+
+		expect(screen.getByTestId(testIds.CHIP)).toHaveAttribute("aria-selected", "false");
+	});
+
+	it("should set aria-selected=true on a selected clickable chip", async () => {
+		await setup({ onClick: vi.fn(), selected: true });
+
+		expect(screen.getByTestId(testIds.CHIP)).toHaveAttribute("aria-selected", "true");
+	});
+
+	it("should set aria-selected=true on an explicitly selected display-only chip", async () => {
+		await setup({ selected: true });
+
+		expect(screen.getByTestId(testIds.CHIP)).toHaveAttribute("aria-selected", "true");
+	});
 });

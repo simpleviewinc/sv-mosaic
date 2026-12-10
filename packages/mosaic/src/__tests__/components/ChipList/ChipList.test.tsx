@@ -82,4 +82,23 @@ describe(__dirname, () => {
 		await user.click(showLess);
 		expect(screen.getAllByTestId(testIds.CHIP)).toHaveLength(8);
 	});
+
+	it("should not set aria-selected on display-only chips", async () => {
+		await setup({ options: mockOptions.slice(0, 3) });
+
+		for (const chip of screen.getAllByTestId(testIds.CHIP)) {
+			expect(chip).not.toHaveAttribute("aria-selected");
+		}
+	});
+
+	it("should not set aria-selected on deletable chips", async () => {
+		await setup({
+			onDelete: vi.fn(),
+			options: mockOptions.slice(0, 3),
+		});
+
+		for (const chip of screen.getAllByTestId(testIds.CHIP)) {
+			expect(chip).not.toHaveAttribute("aria-selected");
+		}
+	});
 });

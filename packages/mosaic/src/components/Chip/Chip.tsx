@@ -26,12 +26,13 @@ const Chip = ({
 	const variant =
 		providedVariant !== undefined ? providedVariant :
 		(selected ? "primary" : "secondary");
+	const isInteractive = Boolean(props.onClick);
 
 	return (
 		<StyledChip
 			{...props}
 			$variant={variant}
-			aria-selected={selected}
+			aria-selected={isInteractive || selected ? selected : undefined}
 			color="default"
 			data-testid={testIds.CHIP}
 			deleteIcon={(
