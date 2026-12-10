@@ -85,6 +85,34 @@ describe(__dirname, () => {
 		expect(input).toHaveValue("(520) 530-2271");
 	});
 
+	it.each(["MX", "mx", "Mx"])("should use %s as the initial country regardless of case", async (country) => {
+		await setup({
+			fieldDef: {
+				...defaultFieldDef,
+				inputSettings: {
+					country,
+				},
+			},
+		});
+
+		const countryButton = screen.queryByRole("button", { name: "Phone number country" });
+		expect(within(countryButton).queryByText("+52")).toBeInTheDocument();
+	});
+
+	it("should fall back to US if the initial country is not supported", async () => {
+		await setup({
+			fieldDef: {
+				...defaultFieldDef,
+				inputSettings: {
+					country: "zz",
+				},
+			},
+		});
+
+		const countryButton = screen.queryByRole("button", { name: "Phone number country" });
+		expect(within(countryButton).queryByText("+1")).toBeInTheDocument();
+	});
+
 	it("should render the skeleton components if skeleton is truthy", async () => {
 		await setup({ skeleton: true });
 
