@@ -1,4 +1,4 @@
-import type { MouseEventHandler } from "react";
+import type { MouseEventHandler, Ref } from "react";
 import React, { useCallback } from "react";
 import type { MainMenuItemDef } from "./MainMenuTypes";
 import { StyledExpand, StyledIcon, StyledLabel, StyledListItem, StyledListItemButton } from "./MainMenu.styled";
@@ -9,6 +9,7 @@ import Tooltip, { useTooltip } from "../Tooltip";
 
 interface MainMenuItemProps extends MainMenuItemDef {
 	depth?: number;
+	actionRef?: Ref<HTMLElement>;
 }
 
 function getItemIcon({ mIcon = null, depth }: Pick<MainMenuItemProps, "depth" | "mIcon">) {
@@ -34,6 +35,7 @@ function getItemIcon({ mIcon = null, depth }: Pick<MainMenuItemProps, "depth" | 
 
 export function MainMenuItem({
 	depth = 0,
+	actionRef,
 	...item
 }: MainMenuItemProps) {
 	const { anchorProps, tooltipProps } = useTooltip();
@@ -93,6 +95,7 @@ export function MainMenuItem({
 		<>
 			<StyledListItem>
 				<StyledListItemButton
+					ref={actionRef}
 					onClick={onButtonClick}
 					$rootPanel={!depth}
 					$isActive={isActive}

@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { forwardRef, useRef, type RefObject } from "react";
 import { FlyoutList, StyledGroupHeader, StyledLabel, StyledMainMenuFlyout, StyledMainMenuPanel, StyledPanelBack, StyledPanelClose } from "./MainMenu.styled";
 import { MainMenuItems } from "./MainMenuItems";
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
@@ -8,31 +8,35 @@ import Slide from "@mui/material/Slide";
 import type { MainMenuItemDef } from "./MainMenuTypes";
 import { useMainMenu } from "./MainMenuContext";
 import testIds from "@root/utils/testIds";
+import { useSpreadRefs } from "@root/utils/hooks";
 
 interface MainMenuFlyoutProps {
 	title: string;
 	items: MainMenuItemDef[];
 	depth: number;
 	onBack?: () => void;
+	firstItemRef?: RefObject<HTMLElement | null>;
 }
 
-export function MainMenuFlyout({
+export const MainMenuFlyout = forwardRef<HTMLDivElement, MainMenuFlyoutProps>(function MainMenuFlyout({
 	onBack,
 	title,
 	items,
 	depth,
-}: MainMenuFlyoutProps) {
-	const container = useRef<HTMLDivElement>(undefined);
+	firstItemRef,
+}, ref) {
+	const slideContainer = useRef<HTMLDivElement>(null);
+	const setFlyoutRef = useSpreadRefs<HTMLDivElement>([slideContainer, ref]);
 	const { clearStack, onClose, isMobileVariant } = useMainMenu();
 
 	return (
 		<FocusTrap open>
 			<StyledMainMenuFlyout
-				ref={container}
+				ref={setFlyoutRef}
 				tabIndex={-1}
 				data-testid={testIds.MAIN_MENU_FLYOUT}
 			>
-				<Slide timeout={isMobileVariant ? 0 : undefined} in direction="right" container={container.current}>
+				<Slide timeout={isMobileVariant ? 0 : undefined} in direction="right" container={slideContainer.current}>
 					<StyledMainMenuPanel>
 						<StyledGroupHeader>
 							{onBack && (
@@ -59,6 +63,7 @@ export function MainMenuFlyout({
 							<MainMenuItems
 								items={items}
 								depth={depth}
+								firstItemRef={firstItemRef}
 							/>
 						</FlyoutList>
 					</StyledMainMenuPanel>
@@ -66,4 +71,4 @@ export function MainMenuFlyout({
 			</StyledMainMenuFlyout>
 		</FocusTrap>
 	);
-}
+});

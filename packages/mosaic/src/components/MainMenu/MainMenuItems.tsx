@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type RefObject } from "react";
 
 import type { MainMenuItemDef, MainMenuItemRootDef } from "./MainMenuTypes";
 import { MainMenuItem } from "./MainMenuItem";
@@ -7,12 +7,16 @@ import { MainMenuGroup } from "./MainMenuGroup";
 interface MainMenuItems {
 	items: (MainMenuItemRootDef | MainMenuItemDef)[];
 	depth?: number;
+	firstItemRef?: RefObject<HTMLElement | null>;
 }
 
 export function MainMenuItems({
 	items,
 	depth = 0,
+	firstItemRef,
 }: MainMenuItems) {
+	const firstActionableName = items.find((item) => item.type !== "group")?.name;
+
 	return (
 		<>
 			{items.map(item => item.type === "group" ? (
@@ -25,6 +29,7 @@ export function MainMenuItems({
 				<MainMenuItem
 					key={item.name}
 					depth={depth}
+					actionRef={item.name === firstActionableName ? firstItemRef : undefined}
 					{...item}
 				/>
 			))}
