@@ -7,7 +7,9 @@ import { MainMenuPrimary } from "./MainMenuPrimary";
 const drawerProps: Pick<DrawerProps, "anchor" | "variant" | "ModalProps" | "PaperProps"> = {
 	anchor : "left",
 	variant : "temporary",
-	ModalProps : { disableEnforceFocus : true },
+	// Escape is owned by MainMenuPrimary so mobile Escape can match Back
+	// (clearStack) instead of always closing the Drawer via onClose.
+	ModalProps : { disableEnforceFocus : true, disableEscapeKeyDown : true },
 	PaperProps : { style : { backgroundColor: "transparent", borderRight: "0px", boxShadow: "none", zIndex : "auto" } },
 };
 
