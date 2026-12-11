@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { forwardRef, useCallback, useRef } from "react";
 import { FlyoutList, StyledGroupHeader, StyledLabel, StyledMainMenuFlyout, StyledMainMenuPanel, StyledPanelBack, StyledPanelClose } from "./MainMenu.styled";
 import { MainMenuItems } from "./MainMenuItems";
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
@@ -16,23 +16,32 @@ interface MainMenuFlyoutProps {
 	onBack?: () => void;
 }
 
-export function MainMenuFlyout({
+export const MainMenuFlyout = forwardRef<HTMLDivElement, MainMenuFlyoutProps>(function MainMenuFlyout({
 	onBack,
 	title,
 	items,
 	depth,
-}: MainMenuFlyoutProps) {
-	const container = useRef<HTMLDivElement>(undefined);
+}, ref) {
+	const slideContainer = useRef<HTMLDivElement>(null);
 	const { clearStack, onClose, isMobileVariant } = useMainMenu();
+
+	const setFlyoutRef = useCallback((node: HTMLDivElement | null) => {
+		slideContainer.current = node;
+		if (typeof ref === "function") {
+			ref(node);
+		} else if (ref) {
+			ref.current = node;
+		}
+	}, [ref]);
 
 	return (
 		<FocusTrap open>
 			<StyledMainMenuFlyout
-				ref={container}
+				ref={setFlyoutRef}
 				tabIndex={-1}
 				data-testid={testIds.MAIN_MENU_FLYOUT}
 			>
-				<Slide timeout={isMobileVariant ? 0 : undefined} in direction="right" container={container.current}>
+				<Slide timeout={isMobileVariant ? 0 : undefined} in direction="right" container={slideContainer.current}>
 					<StyledMainMenuPanel>
 						<StyledGroupHeader>
 							{onBack && (
@@ -66,4 +75,4 @@ export function MainMenuFlyout({
 			</StyledMainMenuFlyout>
 		</FocusTrap>
 	);
-}
+});
