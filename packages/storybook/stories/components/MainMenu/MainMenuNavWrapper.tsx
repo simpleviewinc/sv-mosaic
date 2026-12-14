@@ -101,6 +101,7 @@ interface NavWrapperProps {
 	onlyContent?: boolean;
 	active?: string;
 	mobileBreakpoint?: number;
+	ariaLabel?: string;
 }
 
 export const MainMenuNavWrapper = function(props: NavWrapperProps): ReactElement {
@@ -171,6 +172,7 @@ export const MainMenuNavWrapper = function(props: NavWrapperProps): ReactElement
 					onNav={onNav}
 					onVariantChange={onVariantChange}
 					zIndex={1101}
+					ariaLabel={props.ariaLabel}
 				/>
 				<div className="content" ref={contentRef}>
 					{!props.onlyContent && (

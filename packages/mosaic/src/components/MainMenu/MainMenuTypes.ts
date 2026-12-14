@@ -15,6 +15,11 @@ export interface MainMenuProps {
 	zIndex?: number;
 	/** The currently active navigation item, should match the "name" of the nav item */
 	active?: string;
+	/**
+	 * Accessible name for the main navigation landmark.
+	 * Defaults to "Main Navigation" so screen readers can distinguish it from other nav regions.
+	 */
+	ariaLabel?: string;
 	/** Called when the drawer is closed. */
 	onClose(): void;
 	/** Handler for when the user chooses a nav item */
