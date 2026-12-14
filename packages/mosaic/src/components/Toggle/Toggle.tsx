@@ -10,15 +10,18 @@ import { OptionField } from "../common/OptionField";
 
 const Toggle = ({
 	checked,
+	id: providedId,
 	label,
 	labelPlacement = "end",
 	required = false,
 	disabled = false,
+	applyLabelAsAriaLabel = true,
 	onChange,
 	onBlur,
 	describedById,
 }: ToggleProps): ReactElement => {
-	const id = React.useId();
+	const generatedId = React.useId();
+	const id = providedId ?? generatedId;
 
 	return (
 		<OptionField
@@ -34,7 +37,7 @@ const Toggle = ({
 					id={id}
 					disabled={disabled}
 					checked={checked}
-					ariaLabel={label || undefined}
+					ariaLabel={applyLabelAsAriaLabel ? (label || undefined) : undefined}
 					onChange={(e) => onChange && onChange(e.target.checked)}
 					onBlur={(e) => onBlur && onBlur(e.target.checked)}
 					describedById={describedById}

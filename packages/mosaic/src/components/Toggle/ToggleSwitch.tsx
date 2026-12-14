@@ -48,6 +48,7 @@ export function ToggleSwitch({
 				disabled={disabled}
 				checked={Boolean(checked)}
 				id={id}
+				role="switch"
 				aria-label={ariaLabel}
 				aria-describedby={describedById}
 				{...inputProps}
