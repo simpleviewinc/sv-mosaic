@@ -44,8 +44,7 @@ export const unstackingAnimation = keyframes`
 export const DialogDiv = styled.div`
 	display: flex;
 	flex-direction: column;
-	height: 100%;
-	min-height: 0;
+	flex: 1 0 auto;
 	outline: 0;
 `;
 

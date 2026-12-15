@@ -134,13 +134,11 @@ describe(__dirname, () => {
 			await waitFor(() => expect(screen.getByRole("heading", { name: "New Form" })).toHaveFocus());
 
 			const entries = recordFocusEntry();
-			await act(async () => {
-				rerender(
-					<Drawers drawers={titled}>
-						{(drawer) => <Top title={drawer.title} />}
-					</Drawers>,
-				);
-			});
+			rerender(
+				<Drawers drawers={titled}>
+					{(drawer) => <Top title={drawer.title} />}
+				</Drawers>,
+			);
 
 			const heading = await screen.findByRole("heading", { name: "Sub-Form" });
 			await waitFor(() => expect(heading).toHaveFocus());
