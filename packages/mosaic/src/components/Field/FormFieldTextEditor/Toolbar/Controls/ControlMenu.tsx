@@ -29,9 +29,10 @@ export function ControlMenuDropdown({
 	inputSettings,
 	testId,
 	disabled,
-	label,
+	label = "More options",
 }: ControlMenuDropdownProps): ReactElement {
 	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+	const open = Boolean(anchorEl);
 
 	const onClick = (e: MouseEvent<HTMLButtonElement>) => {
 		setAnchorEl(e.currentTarget);
@@ -55,6 +56,8 @@ export function ControlMenuDropdown({
 					onClick={onClick}
 					editor={editor}
 					disabled={disabled}
+					aria-haspopup="menu"
+					aria-expanded={open}
 				/>
 			) : (
 				<ControlButton
@@ -64,13 +67,15 @@ export function ControlMenuDropdown({
 					data-testid={testId}
 					disabled={disabled}
 					label={label}
+					aria-haspopup="menu"
+					aria-expanded={open}
 				>
 					<MoreIcon />
 				</ControlButton>
 			)}
 			<StyledControlMenu
 				anchorEl={anchorEl}
-				open={Boolean(anchorEl)}
+				open={open}
 				onClose={onClose}
 			>
 				{controls.map((control, index) => "Component" in control ? (

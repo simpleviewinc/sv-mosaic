@@ -97,6 +97,8 @@ export interface MenuButtonProps {
 	onClick: (e: MouseEvent<HTMLButtonElement>) => void;
 	editor: Editor;
 	disabled?: boolean;
+	"aria-haspopup"?: "menu" | boolean;
+	"aria-expanded"?: boolean;
 }
 
 export type Controls = (
