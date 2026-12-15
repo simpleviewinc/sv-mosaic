@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, cleanup, fireEvent, within } from "@testing-library/react";
+import { act, render, screen, cleanup, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Form, { useForm } from "@root/components/Form";
@@ -156,6 +156,85 @@ describe("Form section nav focus management", () => {
 		expect(hrefB).toMatch(/^#section-.*-section-b$/);
 		expect(document.getElementById(hrefA.slice(1))).toBeInTheDocument();
 		expect(document.getElementById(hrefB.slice(1))).toBeInTheDocument();
+	});
+
+	it("updates aria-current='true' on the active section link on click and keyboard Enter", async () => {
+		const user = userEvent.setup();
+		render(<TestForm />);
+
+		const linkA = getNavLink("Section A");
+		const linkB = getNavLink("Section B");
+
+		expect(linkA).not.toHaveAttribute("aria-current");
+		expect(linkB).not.toHaveAttribute("aria-current");
+
+		fireEvent.click(linkA);
+		expect(linkA).toHaveAttribute("aria-current", "true");
+		expect(linkB).not.toHaveAttribute("aria-current");
+
+		linkB.focus();
+		await user.keyboard("{Enter}");
+		expect(linkB).toHaveAttribute("aria-current", "true");
+		expect(linkA).not.toHaveAttribute("aria-current");
+	});
+
+	it("updates aria-current='true' when scroll-spy changes the active section", () => {
+		let intersectionCallback: IntersectionObserverCallback | undefined;
+		const OriginalIntersectionObserver = window.IntersectionObserver;
+
+		class MockIntersectionObserver implements IntersectionObserver {
+			readonly root = null;
+			readonly rootMargin = "0px";
+			readonly thresholds = [0, 0.1, 1];
+			constructor(cb: IntersectionObserverCallback) {
+				intersectionCallback = cb;
+			}
+			observe = vi.fn();
+			unobserve = vi.fn();
+			disconnect = vi.fn();
+			takeRecords = vi.fn(() => []);
+		}
+
+		window.IntersectionObserver = MockIntersectionObserver;
+
+		try {
+			render(<TestForm />);
+
+			const linkA = getNavLink("Section A");
+			const linkB = getNavLink("Section B");
+			const sectionA = document.getElementById(linkA.getAttribute("href").slice(1));
+			const sectionB = document.getElementById(linkB.getAttribute("href").slice(1));
+
+			expect(intersectionCallback).toBeDefined();
+
+			act(() => {
+				intersectionCallback(
+					[
+						{ target: sectionA, intersectionRatio: 0.8 } as IntersectionObserverEntry,
+						{ target: sectionB, intersectionRatio: 0 } as IntersectionObserverEntry,
+					],
+					{} as IntersectionObserver,
+				);
+			});
+
+			expect(linkA).toHaveAttribute("aria-current", "true");
+			expect(linkB).not.toHaveAttribute("aria-current");
+
+			act(() => {
+				intersectionCallback(
+					[
+						{ target: sectionA, intersectionRatio: 0 } as IntersectionObserverEntry,
+						{ target: sectionB, intersectionRatio: 0.8 } as IntersectionObserverEntry,
+					],
+					{} as IntersectionObserver,
+				);
+			});
+
+			expect(linkB).toHaveAttribute("aria-current", "true");
+			expect(linkA).not.toHaveAttribute("aria-current");
+		} finally {
+			window.IntersectionObserver = OriginalIntersectionObserver;
+		}
 	});
 
 	it("expands a collapsed section before moving focus to its header button", async () => {
