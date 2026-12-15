@@ -132,8 +132,10 @@ describe(__dirname, () => {
 
 		const tooltip = screen.queryByRole("tooltip");
 		expect(tooltip).toBeInTheDocument();
+		expect(tooltip).toBeVisible();
 		await user.unhover(button);
-		expect(tooltip).not.toBeInTheDocument();
+		expect(tooltip).toBeInTheDocument();
+		expect(tooltip).not.toBeVisible();
 	});
 
 	it("should render a button with popover on hover", async () => {
