@@ -6,8 +6,9 @@ import Drawer from "@mui/material/Drawer";
 import type { DrawerProps } from "@mui/material/Drawer";
 import Backdrop from "@mui/material/Backdrop";
 import calculateAnimationState from "./calculateAnimationState";
-import { ANIMATION_DURATION, DialogDiv, PaperDiv } from "./Drawers.styled";
+import { ANIMATION_DURATION, PaperDiv } from "./Drawers.styled";
 import testIds from "@root/utils/testIds";
+import useSpreadRefs from "@root/utils/hooks/useSpreadRefs";
 import useVisibleFocusWrap from "@root/utils/hooks/useVisibleFocusWrap";
 import { DrawerContext } from "./DrawerContext";
 
@@ -29,48 +30,42 @@ interface DrawerPanelProps {
 }
 
 function DrawerPanel({ open, className, showContent, topmost, onEntered, onExited, onClose, children }: DrawerPanelProps) {
-	const dialogRef = useRef<HTMLDivElement | null>(null);
-	const focusWrapRef = useVisibleFocusWrap(open && topmost, dialogRef);
+	const paperRef = useRef<HTMLDivElement | null>(null);
+	const focusWrapRef = useVisibleFocusWrap(open && topmost);
+	const paperRefs = useSpreadRefs<HTMLDivElement>([paperRef, focusWrapRef]);
 	const initialFocusRef = useRef<HTMLElement | null>(null);
-	const registeredTitleRef = useRef<string | null>(null);
 	const focusedRef = useRef(false);
 	const [entered, setEntered] = useState(false);
 	const [titleId, setTitleId] = useState<string | null>(null);
-	const registerTitle = useCallback((id: string | null) => {
-		registeredTitleRef.current = id;
-		setTitleId(id);
-	}, []);
+	const registerTitle = useCallback((id: string | null) => setTitleId(id), []);
 	const registerInitialFocus = useCallback((element: HTMLElement | null) => {
 		initialFocusRef.current = element;
 	}, []);
 	const contextValue = useMemo(() => ({ registerTitle, registerInitialFocus }), [registerTitle, registerInitialFocus]);
 
-	// VoiceOver reads the dialog name only when focus enters the dialog. MUI focuses the paper
-	// while the drawer opens, so the dialog is a child that mounts with the content, and focus
-	// waits until the registered title id is in the DOM.
 	useLayoutEffect(() => {
-		if (!entered || !showContent || !topmost || focusedRef.current || registeredTitleRef.current !== titleId) {
+		if (!entered || !showContent || !topmost || focusedRef.current) {
 			return;
 		}
 
-		const dialog = dialogRef.current;
-		if (!dialog) {
+		const paper = paperRef.current;
+		if (!paper) {
 			return;
 		}
 
 		focusedRef.current = true;
-		if (document.activeElement instanceof HTMLElement && dialog.contains(document.activeElement) && document.activeElement !== dialog) {
+		if (document.activeElement instanceof HTMLElement && paper.contains(document.activeElement) && document.activeElement !== paper) {
 			return;
 		}
 
 		const target = initialFocusRef.current;
-		if (target?.isConnected && dialog.contains(target)) {
+		if (target?.isConnected && paper.contains(target)) {
 			target.focus();
 		}
 		if (!target || document.activeElement !== target) {
-			dialog.focus();
+			paper.focus();
 		}
-	}, [entered, showContent, topmost, titleId]);
+	}, [entered, showContent, topmost]);
 
 	return (
 		<Drawer
@@ -88,28 +83,19 @@ function DrawerPanel({ open, className, showContent, topmost, onEntered, onExite
 			PaperProps={{
 				className,
 				component: PaperDiv,
-				ref: focusWrapRef,
+				ref: paperRefs,
 				tabIndex: -1,
-				role: undefined,
-				"aria-modal": undefined,
+				role: "dialog",
+				"aria-modal": topmost ? true : undefined,
+				"aria-labelledby": titleId || undefined,
+				"aria-label": titleId ? undefined : "Drawer",
 			}}
 			onClose={onClose}
 			slotProps={slotProps}
 			data-testid={testIds.DRAWER}
 		>
 			<DrawerContext.Provider value={contextValue}>
-				{showContent ? (
-					<DialogDiv
-						ref={dialogRef}
-						tabIndex={-1}
-						role="dialog"
-						aria-modal={topmost ? true : undefined}
-						aria-labelledby={titleId || undefined}
-						aria-label={titleId ? undefined : "Drawer"}
-					>
-						{children}
-					</DialogDiv>
-				) : null}
+				{showContent ? children : null}
 			</DrawerContext.Provider>
 		</Drawer>
 	);

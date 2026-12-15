@@ -41,13 +41,6 @@ export const unstackingAnimation = keyframes`
 	}
   `;
 
-export const DialogDiv = styled.div`
-	display: flex;
-	flex-direction: column;
-	flex: 1 0 auto;
-	outline: 0;
-`;
-
 export const PaperDiv = styled.div`
 	width: 75%;
 	transform: none !important;
