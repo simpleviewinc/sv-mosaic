@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, cleanup, fireEvent, within } from "@testing-library/react";
+import { act, render, screen, cleanup, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Form, { useForm } from "@root/components/Form";
@@ -57,12 +57,12 @@ function getSectionToggle(title: string) {
 }
 
 /**
- * Finds the SideNav link (button) for the given label, scoped to the nav
+ * Finds the SideNav link for the given label, scoped to the nav
  * so it isn't confused with the section heading that shares the same text.
  */
 function getNavLink(label: string) {
-	const navWrapper = screen.getByTestId("section-wrapper");
-	const link = within(navWrapper).getByText(label).closest("button");
+	const nav = screen.getByRole("navigation", { hidden: true });
+	const link = within(nav).getByText(label).closest("a");
 
 	if (!link) {
 		throw new Error(`could not find a nav link for "${label}"`);
@@ -126,8 +126,8 @@ describe("Form section nav focus management", () => {
 
 		const navLink = getNavLink("Section B");
 
-		// The SideNav item is a real <button> (no href), so Enter/Space are its
-		// native activation keys — pin the keyboard path, not just fireEvent.click.
+		// The SideNav item is a real <a href>, so Enter is its native
+		// activation key — pin the keyboard path, not just fireEvent.click.
 		navLink.focus();
 		expect(document.activeElement).toBe(navLink);
 
@@ -137,16 +137,104 @@ describe("Form section nav focus management", () => {
 		expect(document.activeElement).not.toBe(navLink);
 	});
 
-	it("moves focus when a section nav link is activated with Space", async () => {
+	it("renders section nav items as anchor links inside a list within a named navigation landmark", () => {
+		render(<TestForm />);
+
+		const nav = screen.getByRole("navigation", { hidden: true });
+		expect(nav).toHaveAttribute("aria-label", "Form sections");
+		const list = within(nav).getByRole("list", { hidden: true });
+		const listItems = within(list).getAllByRole("listitem", { hidden: true });
+		expect(listItems).toHaveLength(2);
+
+		const linkA = getNavLink("Section A");
+		const linkB = getNavLink("Section B");
+
+		const hrefA = linkA.getAttribute("href");
+		const hrefB = linkB.getAttribute("href");
+
+		expect(hrefA).toMatch(/^#section-.*-section-a$/);
+		expect(hrefB).toMatch(/^#section-.*-section-b$/);
+		expect(document.getElementById(hrefA.slice(1))).toBeInTheDocument();
+		expect(document.getElementById(hrefB.slice(1))).toBeInTheDocument();
+	});
+
+	it("updates aria-current='true' on the active section link on click and keyboard Enter", async () => {
 		const user = userEvent.setup();
 		render(<TestForm />);
 
-		const navLink = getNavLink("Section B");
-		navLink.focus();
+		const linkA = getNavLink("Section A");
+		const linkB = getNavLink("Section B");
 
-		await user.keyboard(" ");
+		expect(linkA).not.toHaveAttribute("aria-current");
+		expect(linkB).not.toHaveAttribute("aria-current");
 
-		expect(document.activeElement).toBe(getSectionToggle("Section B"));
+		fireEvent.click(linkA);
+		expect(linkA).toHaveAttribute("aria-current", "true");
+		expect(linkB).not.toHaveAttribute("aria-current");
+
+		linkB.focus();
+		await user.keyboard("{Enter}");
+		expect(linkB).toHaveAttribute("aria-current", "true");
+		expect(linkA).not.toHaveAttribute("aria-current");
+	});
+
+	it("updates aria-current='true' when scroll-spy changes the active section", () => {
+		let intersectionCallback: IntersectionObserverCallback | undefined;
+		const OriginalIntersectionObserver = window.IntersectionObserver;
+
+		class MockIntersectionObserver implements IntersectionObserver {
+			readonly root = null;
+			readonly rootMargin = "0px";
+			readonly thresholds = [0, 0.1, 1];
+			constructor(cb: IntersectionObserverCallback) {
+				intersectionCallback = cb;
+			}
+			observe = vi.fn();
+			unobserve = vi.fn();
+			disconnect = vi.fn();
+			takeRecords = vi.fn(() => []);
+		}
+
+		window.IntersectionObserver = MockIntersectionObserver;
+
+		try {
+			render(<TestForm />);
+
+			const linkA = getNavLink("Section A");
+			const linkB = getNavLink("Section B");
+			const sectionA = document.getElementById(linkA.getAttribute("href").slice(1));
+			const sectionB = document.getElementById(linkB.getAttribute("href").slice(1));
+
+			expect(intersectionCallback).toBeDefined();
+
+			act(() => {
+				intersectionCallback(
+					[
+						{ target: sectionA, intersectionRatio: 0.8 } as IntersectionObserverEntry,
+						{ target: sectionB, intersectionRatio: 0 } as IntersectionObserverEntry,
+					],
+					{} as IntersectionObserver,
+				);
+			});
+
+			expect(linkA).toHaveAttribute("aria-current", "true");
+			expect(linkB).not.toHaveAttribute("aria-current");
+
+			act(() => {
+				intersectionCallback(
+					[
+						{ target: sectionA, intersectionRatio: 0 } as IntersectionObserverEntry,
+						{ target: sectionB, intersectionRatio: 0.8 } as IntersectionObserverEntry,
+					],
+					{} as IntersectionObserver,
+				);
+			});
+
+			expect(linkB).toHaveAttribute("aria-current", "true");
+			expect(linkA).not.toHaveAttribute("aria-current");
+		} finally {
+			window.IntersectionObserver = OriginalIntersectionObserver;
+		}
 	});
 
 	it("expands a collapsed section before moving focus to its header button", async () => {
@@ -201,7 +289,7 @@ describe("Form section nav focus management", () => {
 		await user.keyboard("{Enter}");
 
 		expect(document.activeElement).toBe(getSectionToggle("Section B"));
-		expect(navLink).toHaveAttribute("type", "button");
+		expect(navLink.tagName).toBe("A");
 		expect(onSubmit).not.toHaveBeenCalled();
 
 		await user.keyboard("{Enter}");

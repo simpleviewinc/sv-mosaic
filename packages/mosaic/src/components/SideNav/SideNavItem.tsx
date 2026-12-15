@@ -39,6 +39,7 @@ export function SideNavItem(props: SideNavItem): ReactElement {
 				$collapse={collapse}
 				className={isActive && "highlight"}
 				{...attrs}
+				aria-current={isActive ? "true" : undefined}
 				{...(href !== undefined ? {
 					href,
 					as: "a",

@@ -228,14 +228,16 @@ const Form = ({
 
 	/**
 	 * In order to use the SideNav on a big desktop we need to transform
-	 * the sections array into an array of Items objects. The name will
-	 * be the index of the section since this index corresponds to the
-	 * section id.
+	 * the sections array into an array of Items objects. Each item's name
+	 * is the section id, and attrs.href targets the section container id.
 	 */
 	const sideNavItems: Item[] = useMemo(() => shownSections.map(({ title, id }) => ({
 		label: title,
 		name: id,
-	})), [shownSections]);
+		attrs: {
+			href: `#section-${formId}-${id}`,
+		},
+	})), [formId, shownSections]);
 
 	const submitWarningContent = typeof state.submitWarning === "object" ? (
 		<>
