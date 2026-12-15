@@ -330,3 +330,36 @@ describe.skip(__dirname, () => {
 		expect(screen.queryByTestId(testIds.FORM_FIELD_SKELETON)).toBeInTheDocument();
 	});
 });
+
+describe("FormFieldNumber tooltip aria-describedby", () => {
+	it("should not reference the flash tooltip in aria-describedby at rest", async () => {
+		await setup({ instructionTextId: "number-instructions" });
+
+		const input = screen.getByRole("textbox");
+		expect(input).toHaveAttribute("aria-describedby", "number-instructions");
+
+		const tooltip = screen.getByTestId("tooltip-test-id");
+		expect(tooltip).not.toBeVisible();
+		expect(input.getAttribute("aria-describedby")).not.toContain(tooltip.id);
+	});
+
+	it("should omit aria-describedby at rest when there is no instructionTextId", async () => {
+		await setup();
+
+		const input = screen.getByRole("textbox");
+		expect(input).not.toHaveAttribute("aria-describedby");
+	});
+
+	it("should attach the flash tooltip id to aria-describedby when errorFlash is active", async () => {
+		const { user } = await setup();
+
+		const input = screen.getByRole("textbox");
+		await user.click(input);
+		await user.paste("A");
+
+		const tooltip = screen.getByRole("tooltip");
+		expect(tooltip).toBeVisible();
+		expect(tooltip).toHaveTextContent("Must be a numerical value.");
+		expect(input).toHaveAttribute("aria-describedby", tooltip.id);
+	});
+});

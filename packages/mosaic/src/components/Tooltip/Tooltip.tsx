@@ -23,7 +23,13 @@ const Tooltip = (props: TooltipProps): ReactElement => {
 		maxWidth,
 	} = props;
 
-	const style = useMemo(() => ({ maxWidth }), [maxWidth]);
+	const style = useMemo(
+		() => ({
+			maxWidth,
+			...(open ? {} : { display: "none", pointerEvents: "none" as const }),
+		}),
+		[maxWidth, open],
+	);
 
 	return (
 		<TooltipPopper

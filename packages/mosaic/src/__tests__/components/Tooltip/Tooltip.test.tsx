@@ -15,6 +15,17 @@ function TooltipTest({ text }: { text: string }) {
 	);
 }
 
+function FocusableTooltipTest({ label, text }: { label: string; text: string }) {
+	const { anchorProps, tooltipProps } = useTooltip();
+
+	return (
+		<>
+			<button type="button" {...anchorProps}>{label}</button>
+			<Tooltip {...tooltipProps}>{text}</Tooltip>
+		</>
+	);
+}
+
 beforeEach(() => {
 	document.createRange = () => ({
 		setStart: vi.fn(),
@@ -47,6 +58,19 @@ describe("Tooltip component", () => {
 		expect(tooltipEl).toHaveAttribute("role", "tooltip");
 		expect(tooltipEl).toHaveTextContent("Default tooltip test");
 		expect(tooltipEl).not.toBeVisible();
+		expect(tooltipEl).toHaveStyle({ display: "none", pointerEvents: "none" });
+	});
+
+	it("should expose the tooltip text as the accessible description on first focus without hovering", () => {
+		const { getByRole } = render(
+			<FocusableTooltipTest label="Back" text="Go back to previous page" />,
+		);
+
+		const button = getByRole("button", { name: "Back" });
+		button.focus();
+
+		expect(button).toHaveFocus();
+		expect(button).toHaveAccessibleDescription("Go back to previous page");
 	});
 
 	it("should show on hover and remain mounted but hidden on mouse leave", async () => {

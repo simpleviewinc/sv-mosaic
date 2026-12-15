@@ -111,7 +111,7 @@ const NumberField = (
 				inputMode: "numeric",
 				"aria-label": fieldDef.label,
 				...anchorProps,
-				"aria-describedby": [instructionTextId, anchorProps["aria-describedby"]].filter(Boolean).join(" ") || undefined,
+				"aria-describedby": [instructionTextId, errorFlash && anchorProps["aria-describedby"]].filter(Boolean).join(" ") || undefined,
 			},
 		};
 
@@ -124,7 +124,7 @@ const NumberField = (
 		}
 
 		return props;
-	}, [anchorProps, inputRef, prefix, suffix, fieldDef.label, instructionTextId]);
+	}, [anchorProps, errorFlash, inputRef, prefix, suffix, fieldDef.label, instructionTextId]);
 
 	if (skeleton) {
 		return (
