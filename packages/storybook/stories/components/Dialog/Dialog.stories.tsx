@@ -84,7 +84,7 @@ Address Information`,
 	dialogTitle: "Dialog title",
 	primaryBtnLabel: "Apply",
 	secondaryBtnLabel: "Cancel",
-	linkDescription: true,
+	linkDescription: false,
 };
 
 Playground.argTypes = {

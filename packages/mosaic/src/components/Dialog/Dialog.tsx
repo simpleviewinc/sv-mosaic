@@ -29,7 +29,7 @@ const Dialog = (props: DialogProps): ReactElement => {
 			onClose={onClose ? () => onClose() : undefined}
 			PaperComponent={StyledPopperPaper}
 			aria-labelledby={titleId}
-			{...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
+			aria-describedby={ariaDescribedBy}
 		>
 			<StyledDialogTitle attrs={{ id: titleId }}>{dialogTitle}</StyledDialogTitle>
 			<DialogContent>{children}</DialogContent>
