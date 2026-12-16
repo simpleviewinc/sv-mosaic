@@ -37,6 +37,7 @@ export const Playground = ({
 	prepopData,
 	instructionText,
 	forceInstructionTooltip,
+	helperText,
 	amountPerType,
 	amountShipping,
 	amountPhysical,
@@ -56,6 +57,7 @@ export const Playground = ({
 					required,
 					instructionText,
 					forceInstructionTooltip,
+					helperText,
 					name: "address",
 					type: "address",
 					inputSettings: {
@@ -69,7 +71,7 @@ export const Playground = ({
 				},
 			]
 		),
-		[disabled, label, hideLabel, required, instructionText, forceInstructionTooltip, amountPerType, amountShipping, amountPhysical, amountBilling, googleKey],
+		[disabled, label, hideLabel, required, instructionText, forceInstructionTooltip, helperText, amountPerType, amountShipping, amountPhysical, amountBilling, googleKey],
 	);
 
 	return (
@@ -125,10 +127,14 @@ Playground.argTypes = {
 
 export const Single = ({
 	label,
+	hideLabel,
 	disabled,
 	required,
 	prepop,
 	prepopData,
+	instructionText,
+	forceInstructionTooltip,
+	helperText,
 	subFields,
 	googleKey,
 }: typeof Single.args): ReactElement => {
@@ -141,7 +147,11 @@ export const Single = ({
 				{
 					disabled,
 					label,
+					hideLabel,
 					required,
+					instructionText,
+					forceInstructionTooltip,
+					helperText,
 					name: "address",
 					type: "addressSingle",
 					inputSettings: {
@@ -152,7 +162,7 @@ export const Single = ({
 				},
 			]
 		),
-		[disabled, label, required, subFields, googleKey],
+		[disabled, label, hideLabel, required, instructionText, forceInstructionTooltip, helperText, subFields, googleKey],
 	);
 
 	return (

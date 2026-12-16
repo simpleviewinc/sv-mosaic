@@ -23,6 +23,7 @@ export const Playground = ({
 	prepopData,
 	instructionText,
 	forceInstructionTooltip,
+	helperText,
 	disabled,
 	initialCenterKnob,
 	zoom,
@@ -43,6 +44,7 @@ export const Playground = ({
 					disabled,
 					instructionText,
 					forceInstructionTooltip,
+					helperText,
 					inputSettings: {
 						googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
 						initialCenter: initialCenterKnob,
@@ -51,7 +53,7 @@ export const Playground = ({
 					},
 				},
 			],
-		[label, hideLabel, required, disabled, instructionText, forceInstructionTooltip, initialCenterKnob, zoom, focusZoom],
+		[label, hideLabel, required, disabled, instructionText, forceInstructionTooltip, helperText, initialCenterKnob, zoom, focusZoom],
 	);
 
 	return (
