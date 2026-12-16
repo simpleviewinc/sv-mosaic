@@ -46,6 +46,7 @@ describe(__dirname, () => {
 		expect(input).toHaveProperty("checked", allChecked);
 		expect(input).toHaveProperty("disabled", disabled);
 		expect(input).toHaveAttribute("data-indeterminate", String(anyChecked && !allChecked));
+		expect(input).toHaveProperty("indeterminate", anyChecked && !allChecked);
 		if (!disabled) {
 			await user.click(input);
 			expect(onCheckAllClick).toHaveBeenCalledTimes(1);
@@ -94,6 +95,7 @@ describe(__dirname, () => {
 			expect(header).toHaveAttribute("scope", "col");
 		}
 		expect(screen.getByRole("checkbox", { name: "Select all rows" })).toHaveAttribute("data-indeterminate", "true");
+		expect(screen.getByRole("checkbox", { name: "Select all rows" })).toBePartiallyChecked();
 	});
 
 	it("keeps the spanning selection header scoped when rows are selected without bulk actions", () => {
@@ -158,6 +160,7 @@ describe(__dirname, () => {
 		expect(input).toHaveProperty("checked", allChecked);
 		expect(input).toHaveProperty("disabled", disabled);
 		expect(input).toHaveAttribute("data-indeterminate", String(anyChecked && !allChecked));
+		expect(input).toHaveProperty("indeterminate", anyChecked && !allChecked);
 		if (!disabled) {
 			await user.click(input);
 			expect(onCheckAllClick).toHaveBeenCalledTimes(1);
