@@ -9,7 +9,7 @@ import Tooltip, { useTooltip } from "../Tooltip";
 
 interface MainMenuItemProps extends MainMenuItemDef {
 	depth?: number;
-	actionRef?: Ref<HTMLElement>;
+	actionRef?: Ref<HTMLButtonElement>;
 }
 
 function getItemIcon({ mIcon = null, depth }: Pick<MainMenuItemProps, "depth" | "mIcon">) {

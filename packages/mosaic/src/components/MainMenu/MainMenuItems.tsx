@@ -7,7 +7,7 @@ import { MainMenuGroup } from "./MainMenuGroup";
 interface MainMenuItems {
 	items: (MainMenuItemRootDef | MainMenuItemDef)[];
 	depth?: number;
-	firstItemRef?: RefObject<HTMLElement | null>;
+	firstItemRef?: RefObject<HTMLButtonElement | null>;
 }
 
 export function MainMenuItems({

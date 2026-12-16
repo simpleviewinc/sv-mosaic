@@ -29,7 +29,7 @@ export function MainMenuPrimary({
 	const resolvedAriaLabel = ariaLabel?.trim() || "Main Navigation";
 	const focusAfterPopRef = useRef(false);
 	const flyoutRef = useRef<HTMLDivElement>(null);
-	const firstItemRef = useRef<HTMLElement>(null);
+	const firstItemRef = useRef<HTMLButtonElement>(null);
 
 	const [topItems, bottomItems] = useMemo<MainMenuItemRootDef[][]>(() => {
 		const topItems: MainMenuItemRootDef[] = [];
