@@ -36,7 +36,7 @@ test.describe("FormFields - FormFieldPhone - Kitchen Sink", () => {
 		page.once("dialog", async dialog => {
 			expect(dialog.message()).toContain('"phone": "' + rndRegularPhone + '"');
 			expect(dialog.message()).toContain('"countryCode": "' + rndProvidedCodePhone + '"');
-			expect(dialog.message()).toContain('"autoformatEnabled": "' + rndAutoformatedPhone + '"');
+			expect(dialog.message()).toContain('"international": "' + rndAutoformatedPhone + '"');
 			await dialog.accept();
 		});
 		const rndRegularPhone = String(randomIntFromInterval(100000000000000, 999999999999999));

@@ -34,7 +34,8 @@ const FormFieldPhone = (
 		} = {},
 	} = fieldDef;
 
-	const defaultCountry = isSupportedCountry(country) ? country : "US";
+	const countryCode = country?.toUpperCase();
+	const defaultCountry = isSupportedCountry(countryCode) ? countryCode : "US";
 
 	const [container, setContainer] = useState<HTMLDivElement>();
 	const [autocompleteOpen, setAutocompleteOpen] = useState(false);

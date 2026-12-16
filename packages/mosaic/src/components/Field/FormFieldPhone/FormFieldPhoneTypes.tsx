@@ -45,11 +45,13 @@ export interface FormFieldPhoneContextState {
 
 export interface PhoneSelectionInputSettings {
 	/**
-	 * Initial country. It must be a country code (e.g., us, mx, etc.)
+	 * Initial country as a two-letter ISO 3166-1 country code
+	 * (e.g. "US", "MX"), in any letter case. Falls back to "US"
+	 * if the code is missing or not supported.
 	 */
 	country?: string;
 	/**
-	 * Input state value
+	 * Has no effect. The field value comes from the form state.
 	 *
 	 * @deprecated
 	 */
@@ -58,6 +60,8 @@ export interface PhoneSelectionInputSettings {
 	 * Whether the field should format phone numbers internationally
 	 * or nationally. Internationally formatted phone numbers include
 	 * the country code in the text field.
+	 *
+	 * @default false
 	 */
 	international?: boolean;
 }
