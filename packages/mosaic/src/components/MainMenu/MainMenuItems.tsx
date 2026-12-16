@@ -7,7 +7,22 @@ import { MainMenuGroup } from "./MainMenuGroup";
 interface MainMenuItems {
 	items: (MainMenuItemRootDef | MainMenuItemDef)[];
 	depth?: number;
-	firstItemRef?: RefObject<HTMLButtonElement | null>;
+	firstItemRef?: RefObject<HTMLElement | null>;
+}
+
+function getFirstFocusTargetName(items: (MainMenuItemRootDef | MainMenuItemDef)[]) {
+	for (const item of items) {
+		if (item.type === "group") {
+			if (item.items?.length) {
+				return item.name;
+			}
+			continue;
+		}
+
+		return item.name;
+	}
+
+	return undefined;
 }
 
 export function MainMenuItems({
@@ -15,7 +30,7 @@ export function MainMenuItems({
 	depth = 0,
 	firstItemRef,
 }: MainMenuItems) {
-	const firstActionableName = items.find((item) => item.type !== "group")?.name;
+	const firstFocusTargetName = getFirstFocusTargetName(items);
 
 	return (
 		<>
@@ -23,13 +38,14 @@ export function MainMenuItems({
 				<MainMenuGroup
 					key={item.name}
 					depth={depth}
+					firstItemRef={item.name === firstFocusTargetName ? firstItemRef : undefined}
 					{...item}
 				/>
 			) : (
 				<MainMenuItem
 					key={item.name}
 					depth={depth}
-					actionRef={item.name === firstActionableName ? firstItemRef : undefined}
+					actionRef={item.name === firstFocusTargetName ? firstItemRef : undefined}
 					{...item}
 				/>
 			))}

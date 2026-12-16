@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type RefObject } from "react";
 import type { MainMenuItemDef } from "./MainMenuTypes";
 import { MainMenuItems } from "./MainMenuItems";
 import { StyledGroupHeader, StyledIcon, StyledLabel, StyledList } from "./MainMenu.styled";
@@ -6,6 +6,7 @@ import { useMainMenu } from "./MainMenuContext";
 
 interface MainMenuGroupProps extends MainMenuItemDef {
 	depth?: number;
+	firstItemRef?: RefObject<HTMLElement | null>;
 }
 
 export function MainMenuGroup({
@@ -13,6 +14,7 @@ export function MainMenuGroup({
 	items,
 	mIcon: Icon = null,
 	depth,
+	firstItemRef,
 }: MainMenuGroupProps) {
 	const { collapsed } = useMainMenu();
 
@@ -32,6 +34,7 @@ export function MainMenuGroup({
 				<MainMenuItems
 					items={items}
 					depth={depth}
+					firstItemRef={firstItemRef}
 				/>
 			</StyledList>
 		</li>

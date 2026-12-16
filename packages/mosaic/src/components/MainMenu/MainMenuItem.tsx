@@ -9,7 +9,8 @@ import Tooltip, { useTooltip } from "../Tooltip";
 
 interface MainMenuItemProps extends MainMenuItemDef {
 	depth?: number;
-	actionRef?: Ref<HTMLButtonElement>;
+	/** May attach to a button or an anchor (`attrs.href` → `as: "a"`). */
+	actionRef?: Ref<HTMLElement>;
 }
 
 function getItemIcon({ mIcon = null, depth }: Pick<MainMenuItemProps, "depth" | "mIcon">) {
@@ -95,7 +96,7 @@ export function MainMenuItem({
 		<>
 			<StyledListItem>
 				<StyledListItemButton
-					ref={actionRef}
+					ref={actionRef as Ref<HTMLButtonElement>}
 					onClick={onButtonClick}
 					$rootPanel={!depth}
 					$isActive={isActive}

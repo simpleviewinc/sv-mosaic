@@ -15,7 +15,7 @@ interface MainMenuFlyoutProps {
 	items: MainMenuItemDef[];
 	depth: number;
 	onBack?: () => void;
-	firstItemRef?: RefObject<HTMLButtonElement | null>;
+	firstItemRef?: RefObject<HTMLElement | null>;
 }
 
 export const MainMenuFlyout = forwardRef<HTMLDivElement, MainMenuFlyoutProps>(function MainMenuFlyout({

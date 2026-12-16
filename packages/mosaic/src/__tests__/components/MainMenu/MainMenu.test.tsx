@@ -54,38 +54,72 @@ const nestedItems: MainMenuItemRootDef[] = [
 	},
 ];
 
-const renderMenu = (props: Partial<React.ComponentProps<typeof MainMenu>> = {}) => {
-	const onNav = props.onNav ?? vi.fn();
+const groupedNestedItems: MainMenuItemRootDef[] = [
+	{
+		name: "home",
+		label: "Home",
+	},
+	{
+		name: "admin",
+		label: "Admin",
+		items: [
+			{
+				name: "admin.config",
+				type: "group",
+				label: "Configuration",
+				items: [
+					{
+						name: "admin.config.fields",
+						label: "Configurable Fields",
+						items: [
+							{ name: "admin.config.fields.accounts", label: "Accounts" },
+							{ name: "admin.config.fields.contacts", label: "Contacts" },
+						],
+					},
+					{ name: "admin.config.modules", label: "Modules" },
+				],
+			},
+		],
+	},
+];
+
+function createMenuHandlers(props: Partial<MainMenuProps> = {}) {
 	const onClose = props.onClose ?? vi.fn();
+	const onNav = props.onNav ?? vi.fn();
 	const onVariantChange = props.onVariantChange ?? vi.fn();
 
-	return render(
+	return { onClose, onNav, onVariantChange };
+}
+
+function renderMenu(props: Partial<MainMenuProps> = {}) {
+	const handlers = createMenuHandlers(props);
+
+	const renderResult = render(
 		<MainMenu
 			open
 			variant="full"
 			items={landmarkItems}
 			active="home"
-			onClose={onClose}
-			onNav={onNav}
-			onVariantChange={onVariantChange}
+			{...handlers}
 			{...props}
 		/>,
 	);
-};
+
+	return {
+		...renderResult,
+		...handlers,
+	};
+}
 
 async function setup(props: Partial<MainMenuProps> = {}) {
-	const onClose = vi.fn();
-	const onNav = vi.fn();
-	const onVariantChange = vi.fn();
+	const handlers = createMenuHandlers(props);
 
 	const renderResult = await act(async () => render(
 		<MainMenu
 			open
 			variant="full"
 			items={nestedItems}
-			onClose={onClose}
-			onNav={onNav}
-			onVariantChange={onVariantChange}
+			{...handlers}
 			{...props}
 		/>,
 	));
@@ -93,9 +127,7 @@ async function setup(props: Partial<MainMenuProps> = {}) {
 	return {
 		...renderResult,
 		user: userEvent.setup(),
-		onClose,
-		onNav,
-		onVariantChange,
+		...handlers,
 	};
 }
 
@@ -147,6 +179,8 @@ describe("MainMenu landmark label", () => {
 	});
 
 	it("distinguishes MainMenu from another navigation landmark", () => {
+		const handlers = createMenuHandlers();
+
 		render(
 			<>
 				<nav aria-label="Footer links">
@@ -157,9 +191,7 @@ describe("MainMenu landmark label", () => {
 					variant="full"
 					items={landmarkItems}
 					active="home"
-					onClose={vi.fn()}
-					onNav={vi.fn()}
-					onVariantChange={vi.fn()}
+					{...handlers}
 				/>
 			</>,
 		);
@@ -217,6 +249,22 @@ describe("MainMenu Escape and flyout navigation", () => {
 		expect(document.activeElement).not.toBe(document.body);
 		expect(flyout.contains(document.activeElement)).toBe(true);
 		expect(within(flyout).getByRole("button", { name: "Primary" })).toHaveFocus();
+	});
+
+	it("focuses the first actionable item inside a leading group after Escape pops a level", async () => {
+		const { user } = await setup({ items: groupedNestedItems });
+
+		await user.click(screen.getByRole("button", { name: "Admin" }));
+		expect(screen.getByTestId(testIds.MAIN_MENU_FLYOUT_TITLE)).toHaveTextContent("Admin");
+
+		await user.click(screen.getByRole("button", { name: "Configurable Fields" }));
+		expect(screen.getByTestId(testIds.MAIN_MENU_FLYOUT_TITLE)).toHaveTextContent("Configurable Fields");
+
+		await user.keyboard("{Escape}");
+
+		const flyout = screen.getByTestId(testIds.MAIN_MENU_FLYOUT);
+		expect(screen.getByTestId(testIds.MAIN_MENU_FLYOUT_TITLE)).toHaveTextContent("Admin");
+		expect(within(flyout).getByRole("button", { name: "Configurable Fields" })).toHaveFocus();
 	});
 
 	it("clears the stack on Escape in the mobile variant without closing the drawer", async () => {
