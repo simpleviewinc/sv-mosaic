@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Settings from "@mui/icons-material/Settings";
 import Apps from "@mui/icons-material/Apps";
 import ExitToApp from "@mui/icons-material/ExitToApp";
@@ -27,6 +27,9 @@ export function MainMenuPrimary({
 	const isMobileVariant = variant === "mobile";
 	const hidden = variant === "hidden" || isMobileVariant;
 	const resolvedAriaLabel = ariaLabel?.trim() || "Main Navigation";
+	const focusAfterPopRef = useRef(false);
+	const flyoutRef = useRef<HTMLDivElement>(null);
+	const firstItemRef = useRef<HTMLElement>(null);
 
 	const [topItems, bottomItems] = useMemo<MainMenuItemRootDef[][]>(() => {
 		const topItems: MainMenuItemRootDef[] = [];
@@ -82,23 +85,60 @@ export function MainMenuPrimary({
 	}, []);
 
 	const pop = useCallback<MainMenuPop>(() => {
+		focusAfterPopRef.current = true;
 		setStack((current) => current.slice(0, current.length - 1));
 	}, []);
 
 	const clearStack = useCallback(() => setStack([]), []);
 
+	useLayoutEffect(() => {
+		if (!focusAfterPopRef.current) {
+			return;
+		}
+
+		focusAfterPopRef.current = false;
+
+		// Prefer the first menu item in the remaining panel; fall back to the flyout root.
+		(firstItemRef.current ?? flyoutRef.current)?.focus();
+	}, [stack]);
+
 	useEffect(() => {
 		const closeOnEscape = ({ key, repeat }: KeyboardEvent) => {
-			if ( key !== "Escape" || repeat ) {
+			if (key !== "Escape" || repeat) {
 				return;
 			}
 
-			clearStack();
+			// Mobile Back clears the flyout stack; Escape matches that.
+			// Drawer Escape is disabled so we close the drawer only at root.
+			if (isMobileVariant) {
+				if (stack.length > 0) {
+					clearStack();
+				} else {
+					onClose?.();
+				}
+				return;
+			}
+
+			// Desktop: Escape matches Back (pop one level) when Back is available.
+			if (stack.length > 1) {
+				pop();
+				return;
+			}
+
+			if (stack.length === 1) {
+				clearStack();
+				return;
+			}
+
+			// Drawer variants (hidden): close the drawer when no flyout is open.
+			if (hidden) {
+				onClose?.();
+			}
 		};
 
 		window.document.addEventListener("keydown", closeOnEscape);
 		return () => window.document.removeEventListener("keydown", closeOnEscape);
-	}, [clearStack]);
+	}, [clearStack, hidden, isMobileVariant, onClose, pop, stack.length]);
 
 	const mainMenuContextState = useMemo<MainMenuContextState>(() => ({
 		push,
@@ -151,6 +191,8 @@ export function MainMenuPrimary({
 					)}
 					{currentPanel && (
 						<MainMenuFlyout
+							ref={flyoutRef}
+							firstItemRef={firstItemRef}
 							items={currentPanel.items}
 							title={currentPanel.parent.label}
 							depth={stack.length}
