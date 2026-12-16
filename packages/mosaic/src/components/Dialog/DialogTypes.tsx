@@ -22,4 +22,10 @@ export interface DialogProps {
 	 * Called when the user dismisses the dialog with Escape or a backdrop click.
 	 */
 	onClose?: () => void;
+	/**
+	 * Id of an element that describes the dialog. Forwarded as
+	 * `aria-describedby` on the dialog root when set. The caller must render
+	 * a matching element (usually inside the dialog body) with that id.
+	 */
+	"aria-describedby"?: string;
 }
