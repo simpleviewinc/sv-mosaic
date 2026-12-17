@@ -16,3 +16,5 @@ packages/mosaic/dist/*
 packages/storybook/storybook-static
 
 *storybook.log
+
+.worktrees/

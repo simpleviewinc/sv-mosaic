@@ -53,6 +53,7 @@ export const Profile = ({
 	showContactDetails,
 	showYourWork,
 	showPreferences,
+	googleMapsApiKey,
 }: typeof Profile.args): ReactElement => {
 	const controller = useForm({ data: {
 		workDates: {
@@ -344,7 +345,7 @@ export const Profile = ({
 						amountPhysical: 3,
 						getOptionsCountries,
 						getOptionsStates,
-						googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+						googleMapsApiKey,
 					},
 				},
 				{
@@ -452,6 +453,7 @@ export const Profile = ({
 			setFieldValue,
 			onFileAdd,
 			onFileDelete,
+			googleMapsApiKey,
 		],
 	);
 
@@ -584,6 +586,7 @@ Profile.args = {
 	showContactDetails: true,
 	showYourWork: true,
 	showPreferences: true,
+	googleMapsApiKey: "",
 };
 
 Profile.argTypes = {
@@ -628,5 +631,9 @@ Profile.argTypes = {
 	},
 	showPreferences: {
 		name: "Show Preferences Section",
+	},
+	googleMapsApiKey: {
+		name: "Google Maps API Key",
+		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
 	},
 };
