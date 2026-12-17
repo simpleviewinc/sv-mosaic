@@ -50,7 +50,7 @@ scm:
   provider: github
   project: simpleviewinc/sv-mosaic
   target-branch: develop
-  branch-convention: feature/TICKET-slug
+  branch-convention: TICKET-slug
   # CI monitor uses gh CLI (no GitHub MCP in this workspace)
   ci:
     enabled: auto
