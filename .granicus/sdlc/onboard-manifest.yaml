@@ -1,0 +1,79 @@
+version: 1
+onboard_plugin_version: "0.1.49"
+execution_context: repo
+onboard_mode: repo-full
+onboarded_at: "2026-12-17T15:40:42Z"
+last_verified: "2026-12-17T15:40:42Z"
+staleness_days: 90
+needs_manual_refresh: false
+host_skills:
+  canvas: ok
+providers:
+  idea:
+    provider: none
+  ticket:
+    provider: jira
+    project_key: MOS
+    ac_source: description
+    status_map:
+      plan: PLANNING
+      require: READY
+      design: N/A
+      code: IN PROGRESS
+      review: IN REVIEW
+      test: IN QA
+      deliver: DONE
+    mcp_server: user-granicus-jira-node
+    mcp_verified: true
+  scm:
+    provider: github
+    project: simpleviewinc/sv-mosaic
+    default_target_branch: develop
+    branch_convention: feature/TICKET-slug
+    ci_transport: gh
+    mcp_server: null
+    mcp_verified: true
+  documentation:
+    provider: in-repo
+    mcp_server: null
+    space_key: null
+    parent_page_id: null
+    mcp_verified: false
+apps:
+  - id: mosaic
+    name: Mosaic UI Library
+    paths:
+      root: packages/mosaic
+      api: null
+      ui: packages/mosaic/src
+    stack:
+      language: typescript
+      framework: react
+    compliance_profile: internal
+    last_verified: "2026-12-17T15:40:42Z"
+    layers_onboarded:
+      - ui
+      - testing
+shared:
+  libs: []
+  rules_path: null
+linked_repos:
+  - url: ssh://git@github.com/simpleviewinc/sv-mosaic.git
+    default_branch: develop
+    scm_provider: github
+    id: sv-mosaic
+    sdlc_onboard_status: onboarded
+ai_code_reviewer:
+  wire_status: applied
+  config: .granicus/ai-code-review/review_config.yml
+  ci:
+    - .github/workflows/ai-code-review.yml
+    - .github/workflows/ai-code-review-harvest.yml
+  model: claude-sonnet-5-5
+secrets:
+  preference:
+    - env-gitignored
+    - ci-cd-variables
+    - cloud-secret-manager
+backlog_sync:
+  enabled: false

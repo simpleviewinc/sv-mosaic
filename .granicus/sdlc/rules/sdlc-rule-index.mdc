@@ -1,0 +1,33 @@
+---
+description: >
+  Always-on index for Granicus SDLC standards. Before matching work, Read the
+  named rule file. Full standards are not inlined into every chat.
+alwaysApply: false
+---
+<!-- Workspace copy. Always-on harness enforcers are short pointers to this file. -->
+
+# SDLC rule index
+
+Phase standards live in plugin `rules/<name>.mdc` and are requestable. Before the matching work, Read each named file. Read only the rows that match this turn. A small task does not skip a matching row.
+
+| When | Read |
+|------|------|
+| Any `sdlc-*-agent`, or dispatching one | `sdlc-agent-execution-mode` |
+| Writing or editing production code, scripts, or hooks | `sdlc-coding-standards`, `sdlc-security-defaults` |
+| Coverage, implement-complete, or committing code | `sdlc-pre-commit-coverage`, `sdlc-implement-coverage-handoff`, `sdlc-test-coverage` |
+| Branch, commit, push, or merge request | `sdlc-git-workflow` |
+| Stories, acceptance criteria, or tracker creates | `sdlc-story-format`, `sdlc-ac-completeness`, `sdlc-tracker-create-standards` |
+| PRD or scope | `sdlc-prd-template`, `sdlc-scope-checklist` |
+| API or service design | `sdlc-api-guidelines`, `sdlc-architecture-patterns` |
+| UI design specs or prototypes | `sdlc-ui-design-standards` |
+| Tests | `sdlc-test-coverage`, `sdlc-test-naming` |
+| Docs, README, ADR, changelog, or runbook | `sdlc-documentation-standards` |
+| Pipeline, deploy, or release | `sdlc-pipeline-standards`, `sdlc-deployment-checklist` |
+| Alerts, ops, incidents, or postmortem | `sdlc-alerting-standards`, `sdlc-postmortem-template` |
+| Phase complete with a ticket key | `sdlc-phase-ticket-sync` |
+| Choosing SDLC phase order | `sdlc-workflow` |
+| Ticket-driven workflow run | `sdlc-workflow-standards` |
+| Onboarding a repo | `sdlc-onboard-standards` |
+| Delivery-window forecast or retro | `sdlc-cycle-standards` |
+
+When an agent or skill names binding rules, Read those files before substantive work.

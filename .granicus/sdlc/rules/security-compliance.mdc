@@ -1,0 +1,30 @@
+---
+description: >
+  Project security and compliance defaults from SDLC onboard — secrets, authz,
+  audit logging, PII handling. Apply when touching auth, data access, or logging.
+globs: []
+alwaysApply: false
+---
+
+# Security & Compliance (sv-mosaic)
+
+## Secrets
+- Never hardcode secrets in code, commits, logs, or ticket comments.
+- Prefer gitignored env files, then GitHub Actions secrets/variables, then cloud secret manager.
+- Agents must reference secret **names/paths only** — never paste values.
+- Evidence: npm publish / CI credentials belong in GitHub Actions secrets.
+
+## Authorization
+- This repo is a UI component library (no product auth server). Do not invent auth backends.
+- When components accept permission/role props, keep them explicit and documented in public types.
+
+## Audit & records
+- Log security-relevant CI/release actions without embedding secrets or unnecessary PII.
+
+## PII / sensitive data
+- No citizen or employee PII in logs, commits, MR descriptions, or AI chat context.
+- Do not commit API keys (e.g. maps) or `.env` files with real values.
+
+## Dependencies
+- Prefer MIT-licensed dependencies; avoid GPL without team review.
+- Pin peer dependency versions that Mosaic declares; do not silently bump majors in consumers.

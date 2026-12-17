@@ -1,6 +1,7 @@
 node_modules
 .pnpm-store
 .cursor
+.granicus/sdlc-run/
 coverage
 packages/e2e/test-results
 packages/e2e/playwright-report

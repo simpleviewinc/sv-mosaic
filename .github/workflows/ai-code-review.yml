@@ -1,0 +1,350 @@
+# Template: .github/workflows/ai-code-review.yml
+# ai-code-review-template-version: 9
+# Vendored into granicus-sdlc-onboard (AIF-53); sync from plugins/ai-ci-code-reviewer/skills/code-reviewer-implement-ci/references/
+#
+# Uses the Granicus ci-cursor-code-reviewer image (not a third-party cursor-action).
+# Default pull path: Azure Container Registry (ACR) on ubuntu-26.04 — no Artifactory.
+#
+# Required Actions secrets: CURSOR_API_KEY, ACR_USERNAME, ACR_PASSWORD
+# Optional Actions variable (repo or org): AI_REVIEW_TRUSTED_LOGINS — comma-separated
+# GitHub logins, no spaces. Needed for fork PRs from authors GitHub reports as
+# CONTRIBUTOR (including many private org members). Same-repo PRs do not need this.
+# Unset/empty = no CONTRIBUTOR is trusted (fail closed).
+# Example — Settings → Secrets and variables → Actions → Variables (not Secrets):
+#   AI_REVIEW_TRUSTED_LOGINS=alice,bob
+# Contact the AI platform team via the AIF board for ACR pull credentials:
+# https://jira.granicus.com/secure/RapidBoard.jspa?projectKey=AIF&rapidView=3284
+# GITHUB_TOKEN is the predefined Actions token (permissions below).
+#
+# Internal Granicus self-hosted runners with Artifactory access may swap to:
+#   runs-on: self-hosted
+#   image: docker.artifactory.granicuslabs.com/granicus-ai/ci-cursor-code-reviewer:latest
+#   (remove the credentials block when switching to Artifactory)
+#
+# Trigger is pull_request_target so fork PRs receive org/base secrets (not
+# "Secret source: None"). Phase B checkout (AIF-237 / AIF-467):
+#   - workspace root = base SHA (trusted review skill/config / AGENTS.md / …)
+#   - PR tip under pr-head/ for product cwd (same-repo: head.sha; forks:
+#     refs/pull/<n>/head on the *base* repo — not head.repo.full_name — so
+#     private forks work with GITHUB_TOKEN; that ref is the PR tip, not develop)
+#   - fork head requires allow-unsafe-pr-checkout: true on actions/checkout@v7
+#     — inspect as data only (https://gh.io/securely-using-pull_request_target)
+#   - strip review-steering paths inside pr-head/ so the agent cannot load
+#     PR-controlled instructions from its product cwd
+#   - when pr-head/ is its own git repo root and its HEAD equals the gated
+#     github.event.pull_request.head.sha: CODE_REVIEW_SOURCE_ROOT=pr-head +
+#     CODE_REVIEW_CWD_PARITY=ok
+#   - when pr-head/ is missing or unusable (not its own repo root, HEAD != PR head
+#     SHA, gate/checkout mismatch, fork without
+#     head tree, head fetch/auth failure — the two head checkouts are
+#     continue-on-error): soft-fail — CODE_REVIEW_CWD_PARITY=unavailable, reset
+#     SOURCE_ROOT to ., continue on trusted base (do not exit 1 solely for a
+#     missing/unusable product root); unusable base SHA / strip survivors when a
+#     usable tree exists stay fail-closed; the base checkout stays fatal
+# Bot default for CODE_REVIEW_SOURCE_ROOT is process cwd (.) — old workflows
+# without this variable keep working when the image upgrades.
+# Do not add build/test/install steps that execute the checked-out tree.
+#
+# The orchestrator step is not continue-on-error: a reviewer crash fails this
+# check. Do not make it a required status check unless that is intended.
+#
+# Migration from on: pull_request: change the trigger to pull_request_target,
+# add the author-association gate, and replace the single checkout with the
+# conditional block below.
+#
+# Optional Langfuse (org/repo secrets or variables — GitLab group vars do NOT apply):
+#   AI_CR_LANGFUSE_ENABLED, AI_CR_LANGFUSE_PUBLIC_KEY, AI_CR_LANGFUSE_SECRET_KEY,
+#   AI_CR_LANGFUSE_BASE_URL, AI_CR_LANGFUSE_TRACING_ENVIRONMENT,
+#   AI_CR_LANGFUSE_PRODUCT_NAME, AI_CR_LANGFUSE_PRODUCT_FAMILY
+# Empty / missing Langfuse secrets are fail-open (tracing skipped; review still runs).
+#
+# Image tag: prefer a pinned semver or digest in production consumers when
+# DevOps publishes one; :latest matches the GitLab CI template until then.
+# Runner is pinned to ubuntu-26.04 (do not use ubuntu-latest — it drifts).
+#
+# Full-diff safety budgets (`max_diff_bytes`, `max_diff_chunks`,
+# `max_reviewable_files`) belong in review config (prefer
+# `.granicus/ai-code-review/review_config.yml`; legacy `.cursor/review_config.yml`).
+# Optional CODE_REVIEW_* CI overrides match `references/gitlab-ci-template.yml`.
+
+name: AI Code Review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ai-code-review-${{ github.event.pull_request.number || github.ref }}
+  # false: never kill the orchestrator mid-post (partial inline comments)
+  cancel-in-progress: false
+
+jobs:
+  review:
+    # Fork PR trust gate (secrets are present under pull_request_target):
+    #   - OWNER / MEMBER / COLLABORATOR: always reviewed.
+    #   - CONTRIBUTOR (GitHub reports private org members this way, but it also
+    #     means "any author with a previously merged commit"): reviewed ONLY when
+    #     the author's login is listed in the repo/org variable
+    #     AI_REVIEW_TRUSTED_LOGINS (comma-separated, no spaces, e.g. "alice,bob").
+    #     Unset or empty means no CONTRIBUTOR is trusted (fail closed).
+    #     Login must be non-empty too — contains(',,', ',,') is true in Actions.
+    #   - FIRST_TIME_CONTRIBUTOR / FIRST_TIMER / NONE: skipped (no review posted;
+    #     a missing review on such a PR is expected behavior).
+    # Dependabot PRs are skipped: under pull_request_target they only get Dependabot
+    # secrets, so ACR / CURSOR_API_KEY would be empty and the check would fail red.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event.pull_request.head.repo.full_name == github.repository ||
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) ||
+       (github.event.pull_request.author_association == 'CONTRIBUTOR' &&
+        github.event.pull_request.user.login != '' &&
+        contains(format(',{0},', vars.AI_REVIEW_TRUSTED_LOGINS), format(',{0},', github.event.pull_request.user.login))))
+    runs-on: ubuntu-26.04
+    # Internal Granicus self-hosted (Artifactory image — drop credentials block):
+    # runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    container:
+      # ACR mirror — standard pull path for GitHub-hosted runners.
+      image: sgnaaitoolsacr-fte4hsg2gshfhmba.azurecr.io/granicus-ai/ci-cursor-code-reviewer:latest
+      credentials:
+        username: ${{ secrets.ACR_USERNAME }}
+        password: ${{ secrets.ACR_PASSWORD }}
+      # GHCR mirror alternative (when available):
+      # image: ghcr.io/granicus/ci-cursor-code-reviewer:latest
+    env:
+      CODE_REVIEW_SCM: github
+      # Must match # ai-code-review-template-version (Langfuse stale re-onboard filter).
+      CODE_REVIEW_TEMPLATE_VERSION: "9"
+      # AIF-109: PR review path loads YAML only — never open a learning chore.
+      CODE_REVIEW_DISMISSAL_CHORE_MR: "false"
+      # AIF-237: product tree for the agent; skill/config stay on workspace root (base).
+      CODE_REVIEW_SOURCE_ROOT: pr-head
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+      # Optional Langfuse — map org/repo secrets (or vars) into the job
+      AI_CR_LANGFUSE_ENABLED: ${{ secrets.AI_CR_LANGFUSE_ENABLED || vars.AI_CR_LANGFUSE_ENABLED }}
+      AI_CR_LANGFUSE_PUBLIC_KEY: ${{ secrets.AI_CR_LANGFUSE_PUBLIC_KEY }}
+      AI_CR_LANGFUSE_SECRET_KEY: ${{ secrets.AI_CR_LANGFUSE_SECRET_KEY }}
+      AI_CR_LANGFUSE_BASE_URL: ${{ secrets.AI_CR_LANGFUSE_BASE_URL || vars.AI_CR_LANGFUSE_BASE_URL }}
+      AI_CR_LANGFUSE_TRACING_ENVIRONMENT: ${{ secrets.AI_CR_LANGFUSE_TRACING_ENVIRONMENT || vars.AI_CR_LANGFUSE_TRACING_ENVIRONMENT }}
+      AI_CR_LANGFUSE_PRODUCT_NAME: ${{ secrets.AI_CR_LANGFUSE_PRODUCT_NAME || vars.AI_CR_LANGFUSE_PRODUCT_NAME }}
+      AI_CR_LANGFUSE_PRODUCT_FAMILY: ${{ secrets.AI_CR_LANGFUSE_PRODUCT_FAMILY || vars.AI_CR_LANGFUSE_PRODUCT_FAMILY }}
+      # Optional CI overrides; prefer repository review_config values.
+      # CODE_REVIEW_MAX_DIFF_BYTES: "60000"
+      # CODE_REVIEW_MAX_DIFF_CHUNKS: "20"
+      # CODE_REVIEW_MAX_REVIEWABLE_FILES: "200"
+      # CODE_REVIEW_JIRA_ENABLED: "true"
+      # JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+      # JIRA_PAT: ${{ secrets.JIRA_PAT }}
+    steps:
+      # Trusted base at workspace root — review policy + git objects for base SHA.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Same-repo PR head under pr-head/ (inspect as data; never build/test/install).
+      # fetch-depth: 0 keeps base history available inside the product tree for same-repo.
+      # continue-on-error: a failed head fetch must not fail the whole review — the
+      # strip step below degrades to the trusted base (PARITY=unavailable). The base
+      # checkout above stays fatal (trusted policy root).
+      - uses: actions/checkout@v7
+        id: pr_head_same
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: ${{ env.CODE_REVIEW_SOURCE_ROOT }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Collaborator/trusted-contributor fork PR head — job-level trust gate
+      # already excludes random forks; step if repeats that gate as defense in depth
+      # (keep both copies identical; a test enforces it).
+      # Fetch refs/pull/<n>/head from the *base* repo (not head.repo.full_name):
+      # GITHUB_TOKEN cannot clone private forks (Repository not found). That ref
+      # is the PR tip mirrored onto the base repo — not develop / base SHA.
+      # fetch-depth: 1 is intentional (fork trees are inspect-as-data only).
+      # continue-on-error: same soft path as the same-repo head checkout (fetch/auth
+      # failures degrade to base-only review instead of failing the job).
+      - uses: actions/checkout@v7
+        id: pr_head_fork
+        if: >-
+          github.event.pull_request.head.repo.full_name != github.repository &&
+          (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+                    github.event.pull_request.author_association) ||
+           (github.event.pull_request.author_association == 'CONTRIBUTOR' &&
+            github.event.pull_request.user.login != '' &&
+            contains(format(',{0},', vars.AI_REVIEW_TRUSTED_LOGINS), format(',{0},', github.event.pull_request.user.login))))
+        continue-on-error: true
+        with:
+          repository: ${{ github.repository }}
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: ${{ env.CODE_REVIEW_SOURCE_ROOT }}
+          fetch-depth: 1
+          persist-credentials: false
+          # Required to fetch fork PR head under pull_request_target (v7+).
+          # Set only because this job treats the tree as data, not executable.
+          allow-unsafe-pr-checkout: true
+
+      # Drop PR-controlled review-steering paths inside the product tree so the
+      # agent cwd cannot load fork/branch AGENTS.md / .cursor while secrets are present.
+      # Orchestrator still loads skill/config from workspace root (base checkout).
+      # Fail closed when the product tree exists: require find, surface rm/find errors,
+      # verify post-condition, then delete every remaining symlink before parity=ok.
+      # Soft-fail (AIF-467) only when the product source root is missing or unusable
+      # after head checkout attempts (gate mismatch, fetch/auth failure, empty clone) —
+      # degrade to trusted base with PARITY=unavailable. "Usable" means pr-head/ is its
+      # own git repo root (not the parent workspace repo discovered by walking up) and
+      # its HEAD equals the trust-gated github.event.pull_request.head.sha (the fork
+      # ref refs/pull/<n>/head is a moving ref); otherwise PARITY=ok would be wrong.
+      - name: Strip review-steering paths from product source root
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Trust-gated PR head; the checked-out pr-head/ HEAD must equal it.
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SOURCE_ROOT: ${{ env.CODE_REVIEW_SOURCE_ROOT }}
+          HEAD_CHECKOUT_FAILED: ${{ steps.pr_head_same.outcome == 'failure' || steps.pr_head_fork.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Portable bash (macOS 3.2 / Linux / Git Bash): no process substitution;
+          # normalize '\' → '/' so Windows-style SOURCE_ROOT still joins.
+          SOURCE_ROOT="${SOURCE_ROOT//\\//}"
+          SOURCE_ROOT="${SOURCE_ROOT%/}"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "::error::base SHA ${BASE_SHA} not found in checkout; cannot trust review policy root"
+            exit 1
+          fi
+          # No default on purpose: a misconfigured step (env not wired) must fail
+          # loudly under set -u / :? instead of silently skipping the SHA check.
+          expected_head_sha="$(printf '%s' "${PR_HEAD_SHA:?PR_HEAD_SHA must be set}" | tr '[:upper:]' '[:lower:]')"
+          if [ -d "${SOURCE_ROOT}" ]; then
+            git config --global --add safe.directory "${GITHUB_WORKSPACE}/${SOURCE_ROOT}"
+          fi
+          # Usable tree = its own repo root (rev-parse alone walks up into the parent
+          # workspace repo for an empty/non-repo dir) whose HEAD is the gated PR head
+          # SHA (refs/pull/<n>/head is a moving ref). Every probe is guarded so a
+          # failing git cannot abort the script before the soft path.
+          usable=false
+          if [ "${HEAD_CHECKOUT_FAILED:-false}" = "true" ]; then
+            reason="head checkout failed (e.g. private fork or fetch error)"
+          else
+            reason="gate mismatch or fork without head tree"
+          fi
+          if [ -d "${SOURCE_ROOT}" ] && [ -e "${SOURCE_ROOT}/.git" ]; then
+            root_real="$(cd "${SOURCE_ROOT}" && pwd -P || true)"
+            root_top="$(git -C "${SOURCE_ROOT}" rev-parse --show-toplevel 2>/dev/null || true)"
+            actual_head_sha="$(git -C "${SOURCE_ROOT}" rev-parse --verify --quiet "HEAD^{commit}" 2>/dev/null || true)"
+            actual_head_sha="$(printf '%s' "${actual_head_sha}" | tr '[:upper:]' '[:lower:]')"
+            if [ -n "${root_real}" ] && [ "${root_top}" = "${root_real}" ] && [ -n "${actual_head_sha}" ]; then
+              if [ "${actual_head_sha}" = "${expected_head_sha}" ]; then
+                usable=true
+              else
+                reason="head checkout does not match PR head SHA"
+              fi
+            fi
+          fi
+          if [ "${usable}" != "true" ]; then
+            echo "::warning::${SOURCE_ROOT}/ missing or unusable after head checkout (${reason}); degraded cwd parity — review continues on trusted base"
+            # Drop a partial/empty head dir so the agent cannot read stray PR files.
+            case "${SOURCE_ROOT}" in
+              ""|"."|".."|/*|*..*) ;;
+              *) rm -rf -- "${SOURCE_ROOT}" ;;
+            esac
+            echo "CODE_REVIEW_CWD_PARITY=unavailable" >> "$GITHUB_ENV"
+            # Reset so the bot does not SourceRootError on a dangling pr-head path.
+            echo "CODE_REVIEW_SOURCE_ROOT=." >> "$GITHUB_ENV"
+            echo "trusted_policy_root_commit=$(git rev-parse HEAD)"
+            exit 0
+          fi
+          if ! command -v find >/dev/null 2>&1; then
+            echo "::error::find is required to strip review-steering paths"
+            exit 1
+          fi
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}/${SOURCE_ROOT}"
+          export GIT_LITERAL_PATHSPECS=1
+          TMPDIR_STEER="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+          STEER_LIST="${TMPDIR_STEER}/steer.list"
+          SYMLINK_LIST="${TMPDIR_STEER}/symlink.list"
+          drop_head_symlinks() {
+            local acc="" part
+            local normalized="${1//\\//}"
+            local IFS=/
+            set -f
+            # shellcheck disable=SC2086 # intentional word-split on path segments
+            for part in ${normalized}; do
+              [ -n "$part" ] || continue
+              acc="${acc:+$acc/}$part"
+              if [ -L "$acc" ]; then rm -f -- "$acc"; fi
+            done
+            set +f
+          }
+          for p in .cursor .agents .granicus/ai-code-review AGENTS.md CLAUDE.md .cursorrules .cursorignore .cursorindexingignore; do
+            target="${SOURCE_ROOT}/${p}"
+            drop_head_symlinks "$target"
+            rm -rf -- "$target"
+          done
+          # Nested agent instruction files / .cursor / .agents trees under the product root.
+          # Collect to a temp file first (bash 3.2-safe; no process substitution).
+          find "$SOURCE_ROOT" \( \
+            -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name '.cursorrules' \
+            -o -name '.cursorignore' -o -name '.cursorindexingignore' \
+            -o -name '.cursor' -o -name '.agents' \
+            -o -path '*/.granicus/ai-code-review' -o -path '*/.granicus/ai-code-review/*' \
+          \) -print0 > "$STEER_LIST"
+          while IFS= read -r -d '' f; do
+            drop_head_symlinks "$f"
+            rm -rf -- "$f"
+          done < "$STEER_LIST"
+          # Neutralise any remaining symlink escape (e.g. x -> /proc/self/environ).
+          find "$SOURCE_ROOT" -type l -print0 > "$SYMLINK_LIST"
+          while IFS= read -r -d '' f; do
+            rm -f -- "$f"
+          done < "$SYMLINK_LIST"
+          # Post-condition: no steering path and no symlink may remain.
+          if [ -n "$(find "$SOURCE_ROOT" \( \
+            -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name '.cursorrules' \
+            -o -name '.cursorignore' -o -name '.cursorindexingignore' \
+            -o -name '.cursor' -o -name '.agents' \
+            -o -path '*/.granicus/ai-code-review' -o -path '*/.granicus/ai-code-review/*' \
+          \) -print -quit)" ]; then
+            echo "::error::review-steering path survived strip under ${SOURCE_ROOT}"
+            exit 1
+          fi
+          if [ -n "$(find "$SOURCE_ROOT" -type l -print -quit)" ]; then
+            echo "::error::symlink survived strip under ${SOURCE_ROOT}"
+            exit 1
+          fi
+          echo "CODE_REVIEW_CWD_PARITY=ok" >> "$GITHUB_ENV"
+          echo "trusted_policy_root_commit=$(git rev-parse HEAD)"
+          echo "product_source_root_commit=$(git -C "$SOURCE_ROOT" rev-parse HEAD)"
+
+      - name: Log working-directory commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}/${CODE_REVIEW_SOURCE_ROOT}"
+          echo "working_directory_commit=$(git rev-parse HEAD)"
+          echo "product_source_root_commit=$(git -C "${CODE_REVIEW_SOURCE_ROOT}" rev-parse HEAD 2>/dev/null || echo missing)"
+          echo "pull_request_head_sha=${{ github.event.pull_request.head.sha }}"
+          echo "pull_request_base_sha=${{ github.event.pull_request.base.sha }}"
+          echo "CODE_REVIEW_SOURCE_ROOT=${CODE_REVIEW_SOURCE_ROOT:-}"
+
+      - name: Validate secrets
+        run: |
+          if [ -z "$CURSOR_API_KEY" ]; then
+            echo "::error::CURSOR_API_KEY secret not configured"
+            exit 1
+          fi
+
+      - name: AI Code Review
+        run: python3 /app/ai_code_review_orchestrator.py

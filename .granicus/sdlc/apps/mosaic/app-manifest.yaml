@@ -1,0 +1,35 @@
+version: 1
+id: mosaic
+name: Mosaic UI Library
+paths:
+  root: packages/mosaic
+  api: null
+  ui: packages/mosaic/src
+stack:
+  language: typescript
+  framework: react
+compliance_profile: internal
+layers_onboarded:
+  - ui
+  - testing
+examples_index: examples/INDEX.md
+last_verified: "2026-12-17T15:40:42Z"
+ui:
+  design-theme: none
+  design-theme-path: null
+  custom-tokens-path: null
+testing:
+  unit-runner: vitest
+  unit-coverage-command: "pnpm --filter @simpleview/sv-mosaic test -- --coverage"
+  unit-coverage-output: coverage
+  api-spec:
+    type: none
+    path: null
+    operations-glob: null
+  # No OpenAPI/GraphQL — API coverage dimension skipped until a spec exists
+  api-test-runner: playwright
+  api-coverage-tool: auto
+supporting_packages:
+  - packages/storybook
+  - packages/consumer-tests
+  - packages/e2e

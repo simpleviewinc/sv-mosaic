@@ -1,0 +1,24 @@
+version: 1
+project:
+  name: sv-mosaic
+  description: Mosaic React + MUI component library monorepo (@simpleview/sv-mosaic)
+
+defaults:
+  compliance_profile: internal
+  ac_style: given-when-then
+  wcag: recommended
+
+maturity:
+  adr-practice: emerging
+  code-review-standards: emerging
+
+skills:
+  sdlc-unit-test-generation:
+    params:
+      min-coverage: 70
+  sdlc-a11y-testing:
+    params:
+      standard: WCAG-2.1-AA
+  sdlc-coding-standards:
+    params:
+      extends: project-onboard
