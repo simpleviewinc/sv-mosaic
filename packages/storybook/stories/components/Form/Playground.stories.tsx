@@ -124,6 +124,7 @@ export const Playground = ({
 	showSections,
 	collapsed,
 	containerHeight,
+	googleMapsApiKey,
 }: typeof Playground.args): ReactElement => {
 	const controller = useForm({ data: prepop ? prepopData : {} });
 	const { state, methods, handleSubmit } = controller;
@@ -305,7 +306,7 @@ export const Playground = ({
 					inputSettings: {
 						getOptionsCountries,
 						getOptionsStates,
-						googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+						googleMapsApiKey,
 					},
 					disabled,
 					required,
@@ -335,7 +336,7 @@ export const Playground = ({
 					disabled,
 					required,
 					inputSettings: {
-						googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+						googleMapsApiKey,
 					},
 				},
 				{
@@ -365,7 +366,7 @@ export const Playground = ({
 					},
 				},
 			],
-		[disabled, required],
+		[disabled, required, googleMapsApiKey],
 	);
 
 	const sections = useMemo(() => {
@@ -456,6 +457,7 @@ Playground.args = {
 	collapsed: false,
 	containerHeight: "100vh",
 	skeleton: false,
+	googleMapsApiKey: "",
 };
 
 Playground.argTypes = {
@@ -492,5 +494,9 @@ Playground.argTypes = {
 	},
 	skeleton: {
 		name: "Skeleton",
+	},
+	googleMapsApiKey: {
+		name: "Google Maps API Key",
+		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
 	},
 };

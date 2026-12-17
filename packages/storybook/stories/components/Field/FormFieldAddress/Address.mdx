@@ -28,7 +28,7 @@ This field implements the [**FieldDef**](#generic-field-props-fielddef) interfac
 | **`amountBilling`** | `number` | optional - When defined, limits the amount of address type of "billing". Takes precedence over amountPerType. |
 | **`getOptionsCountries`** | `(): Promise<MosaicLabelValue[]>` | Required - Returns a list of mapped countries in the shape of label-value array. |
 | **`getOptionsStates`** | `(country: string): Promise<MosaicLabelValue[]>` | Given a country value it returns the list of states of the given country in the shape of label-value array. |
-| **`googleMapsApiKey`** | `string` | Required - Google Maps API key needed to access Place Autocomplete Google web service that returns place predictions in response to an HTTP request. |
+| **`googleMapsApiKey`** | `string` | Required - Google Maps API key needed to access Place Autocomplete Google web service that returns place predictions in response to an HTTP request. **Storybook:** provide your own key via the **Google API Key** control — there is no committed default key. Empty/missing key fails closed (autocomplete that needs a key will not use an in-repo fallback). |
 
 Note that if the amount rules mean that only 1 type of address is allowed, the type field will not appear in the address drawer.
 
@@ -58,7 +58,7 @@ const fields = useMemo(
 					amountBilling: 3,
 					getOptionsCountries,
 					getOptionsStates,
-					googleMapsApiKey: "ABCDEFG1234567890"
+					googleMapsApiKey: "YOUR_GOOGLE_MAPS_API_KEY"
 				},
 			},
 			//...other fields
