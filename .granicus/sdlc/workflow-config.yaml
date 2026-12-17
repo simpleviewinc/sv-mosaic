@@ -1,0 +1,102 @@
+version: 6
+
+idea:
+  provider: none
+
+ticket:
+  provider: jira
+  mcp-server: user-granicus-jira-node
+  project-key: MOS
+  ac-source: description
+  status-map:
+    plan: PLANNING
+    require: READY
+    design: N/A
+    code: IN PROGRESS
+    review: IN REVIEW
+    test: IN QA
+    deliver: DONE
+  comment-on-phase-complete: true
+  comment-sync: best-effort
+  pdlc-tracking:
+    enabled: true
+    label: pdlc-executed
+    apply-to-mr: true
+  field-map:
+    scrum_team: customfield_11850
+    story_points: customfield_10003
+    value_stream: customfield_15351
+    needs_final_review: customfield_16150
+    granicus_products: customfield_15155
+  defaults:
+    scrum_team: "Mosaic"
+    scrum_team_option_id: "44842"
+    value_stream:
+      value: "Tooling"
+      id: "28688"
+      child:
+        value: "CI / CD Pipeline Improvement"
+        id: "28689"
+    needs_final_review: "No"
+    granicus_products: "Shared Service"
+  estimation:
+    tshirt-to-points:
+      S: 1
+      M: 3
+      L: 5
+      XL: split
+
+scm:
+  provider: github
+  project: simpleviewinc/sv-mosaic
+  target-branch: develop
+  branch-convention: feature/TICKET-slug
+  # CI monitor uses gh CLI (no GitHub MCP in this workspace)
+  ci:
+    enabled: auto
+    provider: github
+    config-paths:
+      - .github/workflows/ci.yml
+    poll-interval-seconds: 30
+    timeout-minutes: 30
+    timeout-minutes-max: 60
+    max-fix-iterations: 3
+    monitor-after: [push, mr]
+    heal-owner: parent
+    require-mcp: false
+    ai-review-fix: always
+
+documentation:
+  provider: in-repo
+  mcp-server: user-granicus-confluence-node
+  space-key: ""
+  parent-page-id: null
+  artifacts:
+    prd: true
+    plan: true
+    adr: true
+    ui-design-spec: true
+  stub-in-repo: true
+
+backlog-sync:
+  enabled: false
+
+workflow:
+  profile: delivery
+  review:
+    ci-model-match: force
+  # Foreground vs background phase subagents — see how-cursor-tracks-ai-code.md
+  subagent-background:
+    confirm-with-operator: true
+    phase-agents: false
+    scm-pipeline-agent: true
+  workspace-isolation:
+    enabled: true
+    ide-mode: ask
+    automation-mode: branch-only
+    baseline-tests: worktree-only
+    cleanup: auto
+  onboard_manifest: .granicus/sdlc/onboard-manifest.yaml
+  state-dir: .granicus/sdlc-run/workflow
+  artifacts-dir: .granicus/sdlc/artifacts
+  plans-dir: .granicus/sdlc/plans

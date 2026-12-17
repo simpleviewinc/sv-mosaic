@@ -1,0 +1,26 @@
+---
+description: >
+  Testing conventions for Mosaic — Vitest unit tests and Playwright e2e.
+globs: ["packages/mosaic/src/__tests__/**/*", "packages/e2e/**/*"]
+alwaysApply: false
+---
+
+# Testing — Mosaic UI Library
+
+## Unit (Vitest)
+
+- Config: `packages/mosaic/src/__tests__/vite.config.mts`
+- Command: `pnpm host:test:unit` or `pnpm --filter @simpleview/sv-mosaic test`
+- Colocate under `packages/mosaic/src/__tests__/components/<Component>/`
+- Prefer Testing Library queries that mirror user-visible behavior
+
+## E2E (Playwright)
+
+- Lives in sibling package `packages/e2e` (not under `packages/mosaic`) — intentional for this monorepo
+- Config: `packages/e2e/playwright.config.ts`
+- Page objects / fixtures under `packages/e2e/pages` and `packages/e2e/fixtures.ts`
+- Command: `pnpm host:test:e2e` (builds mosaic then runs Chrome project)
+
+## Canonical examples
+
+See `.granicus/sdlc/apps/mosaic/examples/INDEX.md`.

@@ -1,0 +1,44 @@
+---
+description: >
+  UI layer for Mosaic UI Library — React/MUI components, design tokens, list/CRUD patterns.
+  Canonical examples are mandatory blueprints for new or changed components.
+globs: ["packages/mosaic/src/**/*.{ts,tsx}"]
+alwaysApply: false
+---
+
+# UI Layer — Mosaic UI Library
+
+## Design system
+
+- Built on React Material UI (`@mui/material`). Pin peer deps to versions Mosaic declares.
+- Prefer package `exports` path imports (e.g. `@simpleview/sv-mosaic/components/DataView`).
+- Theme and shared tokens live under the mosaic package; do not invent parallel design systems.
+
+## Canonical examples are mandatory
+
+Before adding or materially changing list/table or form components, **open the cited example in `examples/INDEX.md` and mirror its structure** (layout and interaction — adapt props/API after structure matches).
+
+| Pattern | Exemplar row in INDEX | Use when |
+|---------|----------------------|----------|
+| List / DataView | List view (DataView) | Tables, filters, sorting, bulk actions |
+| Form | Form / fields | Form layout, field wrappers, validation UX |
+
+## List views
+
+- Prefer existing `DataView` composition over one-off tables.
+- Preserve keyboard / a11y patterns already used in DataView and filters.
+
+## CRUD / forms
+
+- Prefer existing `Form` and `FormField*` patterns.
+- Keep controlled inputs and error presentation consistent with exemplars.
+
+## Canonical examples
+
+| Pattern | Path |
+|---------|------|
+| List view (DataView) | See INDEX → List view (DataView) |
+| Form | See INDEX → Form |
+| Unit tests | See INDEX → Unit test (DataView) |
+
+See `.granicus/sdlc/apps/mosaic/examples/INDEX.md` and `docs/patterns/`.

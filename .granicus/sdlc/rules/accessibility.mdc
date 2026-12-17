@@ -1,0 +1,15 @@
+---
+description: >
+  Accessibility standards for this repo — WCAG target, component patterns, test tooling.
+  Apply for UI changes and citizen-facing surfaces.
+globs: ["**/*.{tsx,jsx,vue,html}"]
+alwaysApply: false
+---
+
+# Accessibility (sv-mosaic)
+
+- **Target:** WCAG 2.1 AA (recommended for this internal UI library; treat component a11y bugs as high priority)
+- **Testing:** Vitest + Testing Library under `packages/mosaic`; Playwright e2e under `packages/e2e`
+- **Component library:** React Material UI (`@mui/material`) via `@simpleview/sv-mosaic`
+- Prefer correct roles, names, focus management, keyboard support, and live regions over ARIA decoration
+- Open existing a11y-focused MOS tickets / component tests before changing interactive controls

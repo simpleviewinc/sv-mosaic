@@ -1,0 +1,61 @@
+# Template: .github/workflows/ai-code-review-harvest.yml
+# ai-code-review-harvest-template-version: 2
+# ai-code-review-harvest-status: scorecard-only
+# Vendored into granicus-sdlc-onboard (AIF-53); sync from plugins/ai-ci-code-reviewer/skills/code-reviewer-implement-ci/references/
+# Keep in sync with ai-workflows/.../examples/github-actions-ai-review-harvest-scorecard.yml (AIF-185).
+#
+# Scorecard-only on push to target. Weekly learn/chore = later rollout (not here).
+# Fork + same-repo merges both score after push to the *base* target branch.
+#
+# Push to target branch → Langfuse posted/fixed/dismissed only.
+# Weekly learn/chore is NOT enabled here (GitLab pilot / later rollout).
+#
+# Fork vs same-repo: both land as a push on the *base* repo after merge.
+# This workflow checks out the base only and resolves PRs via the GitHub API
+# (including /commits/{sha}/pulls). No PR-head / fork checkout.
+
+name: AI Code Review Harvest
+
+on:
+  push:
+    branches:
+      - main
+      - develop   # match CODE_REVIEW_TARGET_BRANCH / review target (sv-mosaic)
+
+concurrency:
+  group: ai-code-review-harvest-scorecard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  harvest-scorecard:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    container:
+      image: sgnaaitoolsacr-fte4hsg2gshfhmba.azurecr.io/granicus-ai/ci-cursor-code-reviewer:latest
+      credentials:
+        username: ${{ secrets.ACR_USERNAME }}
+        password: ${{ secrets.ACR_PASSWORD }}
+    env:
+      CODE_REVIEW_SCM: github
+      AI_REVIEW_HARVEST: scorecard
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+      AI_CR_LANGFUSE_ENABLED: ${{ secrets.AI_CR_LANGFUSE_ENABLED || vars.AI_CR_LANGFUSE_ENABLED }}
+      AI_CR_LANGFUSE_PUBLIC_KEY: ${{ secrets.AI_CR_LANGFUSE_PUBLIC_KEY }}
+      AI_CR_LANGFUSE_SECRET_KEY: ${{ secrets.AI_CR_LANGFUSE_SECRET_KEY }}
+      AI_CR_LANGFUSE_BASE_URL: ${{ secrets.AI_CR_LANGFUSE_BASE_URL || vars.AI_CR_LANGFUSE_BASE_URL }}
+      AI_CR_LANGFUSE_TRACING_ENVIRONMENT: ${{ secrets.AI_CR_LANGFUSE_TRACING_ENVIRONMENT || vars.AI_CR_LANGFUSE_TRACING_ENVIRONMENT }}
+      AI_CR_LANGFUSE_PRODUCT_NAME: ${{ secrets.AI_CR_LANGFUSE_PRODUCT_NAME || vars.AI_CR_LANGFUSE_PRODUCT_NAME }}
+      AI_CR_LANGFUSE_PRODUCT_FAMILY: ${{ secrets.AI_CR_LANGFUSE_PRODUCT_FAMILY || vars.AI_CR_LANGFUSE_PRODUCT_FAMILY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Harvest scorecard
+        run: python3 /app/harvest_entry.py
+        continue-on-error: true
