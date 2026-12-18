@@ -1,7 +1,7 @@
 # Migration notes — MOS-2131 (Storybook Google Maps API key)
 
 **Ticket:** [MOS-2131](https://jira.granicus.com/browse/MOS-2131)  
-**Date:** 2026-12-17
+**Date:** 2026-12-18 (re-delivery after #1050 revert)
 
 ## Who is affected
 

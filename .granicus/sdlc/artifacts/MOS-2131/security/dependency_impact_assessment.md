@@ -1,7 +1,7 @@
 # Secret-removal impact assessment — MOS-2131
 
 **Ticket:** [MOS-2131](https://jira.granicus.com/browse/MOS-2131)  
-**Date:** 2026-12-17  
+**Date:** 2026-12-18 (re-delivery after #1050 revert)  
 **Harness artifact:** `dependency_impact_assessment.md` (adapted for committed API key removal)
 
 ## Finding
