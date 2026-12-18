@@ -26,6 +26,8 @@ const commonInputSettings = {
 	getOptionsStates,
 };
 
+const defaultGoogleKey = "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac";
+
 export const Playground = ({
 	label,
 	hideLabel,
@@ -91,7 +93,7 @@ Playground.args = {
 	amountShipping: "undefined",
 	amountPhysical: "undefined",
 	amountBilling: "undefined",
-	googleKey: "",
+	googleKey: defaultGoogleKey,
 };
 
 Playground.argTypes = {
@@ -118,7 +120,6 @@ Playground.argTypes = {
 	},
 	googleKey: {
 		name: "Google API Key",
-		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
 	},
 };
 
@@ -172,7 +173,7 @@ Single.args = {
 		prepopData: { address: mockAddresses[0] },
 	}),
 	subFields: ["address1", "address2", "address3", "country", "city", "state", "postalCode"],
-	googleKey: "",
+	googleKey: defaultGoogleKey,
 };
 
 Single.argTypes = {
@@ -183,7 +184,6 @@ Single.argTypes = {
 	},
 	googleKey: {
 		name: "Google API Key",
-		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
 	},
 };
 

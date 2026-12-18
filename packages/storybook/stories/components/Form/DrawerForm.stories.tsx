@@ -42,13 +42,16 @@ const baseAddressField = {
 	inputSettings: {
 		getOptionsCountries: getOptionsCountries,
 		getOptionsStates: getOptionsStates,
+		googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
 	},
 };
 
 const baseMapCoordinatesField = {
 	type: "mapCoordinates",
 	instructionText: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras venenatis arcu sed rutrum maximus.",
-	inputSettings: {},
+	inputSettings: {
+		googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+	},
 };
 
 const Heading = styled.h2`
@@ -110,7 +113,6 @@ const options = {
 export const DrawerForm = ({
 	showSections,
 	drawWidth,
-	googleMapsApiKey,
 }: typeof DrawerForm.args): ReactElement => {
 	const controller = useForm({ data: {
 		petsHeading: <Heading>Pets</Heading>,
@@ -226,28 +228,16 @@ export const DrawerForm = ({
 			...baseAddressField,
 			name: "homeAddress",
 			label: "Home address",
-			inputSettings: {
-				...baseAddressField.inputSettings,
-				googleMapsApiKey,
-			},
 		},
 		{
 			...baseAddressField,
 			name: "workAddress",
 			label: "Work address",
-			inputSettings: {
-				...baseAddressField.inputSettings,
-				googleMapsApiKey,
-			},
 		},
 		{
 			...baseAddressField,
 			name: "altAddress",
 			label: "Alternative address",
-			inputSettings: {
-				...baseAddressField.inputSettings,
-				googleMapsApiKey,
-			},
 		},
 		{
 			name: "mostVisitedLocations",
@@ -315,7 +305,6 @@ export const DrawerForm = ({
 			label: "Where is the Eiffel tower?",
 			inputSettings: {
 				...baseMapCoordinatesField.inputSettings,
-				googleMapsApiKey,
 				initialCenter: { lat: 57.27050873488408, lng: -4.493444954407284 },
 			},
 		},
@@ -325,7 +314,6 @@ export const DrawerForm = ({
 			label: "Where's the Loch Ness monster?",
 			inputSettings: {
 				...baseMapCoordinatesField.inputSettings,
-				googleMapsApiKey,
 				initialCenter: { lat: 48.858348895100555, lng: 2.294492026111051 },
 			},
 		},
@@ -335,11 +323,10 @@ export const DrawerForm = ({
 			label: "Where is Nova Scotia?",
 			inputSettings: {
 				...baseMapCoordinatesField.inputSettings,
-				googleMapsApiKey,
 				initialCenter: { lat: 48.858348895100555, lng: 2.294492026111051 },
 			},
 		},
-	], [googleMapsApiKey]);
+	], []);
 
 	const [open, setOpen] = useState(false);
 
@@ -394,7 +381,6 @@ export const DrawerForm = ({
 DrawerForm.args = {
 	showSections: false,
 	drawWidth: options.default,
-	googleMapsApiKey: "",
 };
 
 DrawerForm.argTypes = {
@@ -405,9 +391,5 @@ DrawerForm.argTypes = {
 		name: "Draw Width",
 		control: { type: "select" },
 		options,
-	},
-	googleMapsApiKey: {
-		name: "Google Maps API Key",
-		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
 	},
 };

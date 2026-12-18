@@ -27,7 +27,6 @@ export const Playground = ({
 	initialCenterKnob,
 	zoom,
 	focusZoom,
-	googleMapsApiKey,
 }: typeof Playground.args): ReactElement => {
 	const controller = useForm({ data: prepop ? prepopData : {} });
 	const { state, handleSubmit } = controller;
@@ -45,14 +44,14 @@ export const Playground = ({
 					instructionText,
 					forceInstructionTooltip,
 					inputSettings: {
-						googleMapsApiKey,
+						googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
 						initialCenter: initialCenterKnob,
 						zoom,
 						focusZoom,
 					},
 				},
 			],
-		[label, hideLabel, required, disabled, instructionText, forceInstructionTooltip, initialCenterKnob, zoom, focusZoom, googleMapsApiKey],
+		[label, hideLabel, required, disabled, instructionText, forceInstructionTooltip, initialCenterKnob, zoom, focusZoom],
 	);
 
 	return (
@@ -80,7 +79,6 @@ Playground.args = {
 	initialCenterKnob: { lat: 48.858321470423576, lng: 2.2945004162050564 },
 	zoom: 7,
 	focusZoom: 11,
-	googleMapsApiKey: "",
 };
 
 Playground.argTypes = {
@@ -96,66 +94,57 @@ Playground.argTypes = {
 		name: "Focus Zoom",
 		control: { type: "range", min: 0, max: 18 },
 	},
-	googleMapsApiKey: {
-		name: "Google Maps API Key",
-		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
-	},
 };
 
-export const KitchenSink = ({
-	googleMapsApiKey,
-}: typeof KitchenSink.args): ReactElement => {
+const kitchenSinkFields: FieldDef[] = [
+	{
+		name: "mapStandard",
+		label: "Standard map",
+		type: "mapCoordinates",
+		required: false,
+		disabled: false,
+		inputSettings: {
+			googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+		},
+	},
+	{
+		name: "mapZoom",
+		label: "Map with zoom set to 8",
+		type: "mapCoordinates",
+		required: false,
+		disabled: false,
+		inputSettings: {
+			googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+			zoom: 8,
+			initialCenter: { lat: 40.7127753, lng: -74.0059728 },
+		},
+	},
+	{
+		name: "mapWithInitalPosition",
+		label: "Map with an inital map position set",
+		type: "mapCoordinates",
+		required: false,
+		disabled: false,
+		inputSettings: {
+			googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+			initialCenter: { lat: 19.3884403, lng: -99.1747252 },
+		},
+	},
+	{
+		name: "mapDisabled",
+		label: "Map disabled",
+		type: "mapCoordinates",
+		required: false,
+		disabled: true,
+		inputSettings: {
+			googleMapsApiKey: "AIzaSyArV4f-KFF86Zn9VWAu9wS4hHlG1TXxqac",
+		},
+	},
+];
+
+export const KitchenSink = (): ReactElement => {
 	const controller = useForm();
 	const { state, handleSubmit } = controller;
-
-	const kitchenSinkFields: FieldDef[] = useMemo(
-		() => [
-			{
-				name: "mapStandard",
-				label: "Standard map",
-				type: "mapCoordinates",
-				required: false,
-				disabled: false,
-				inputSettings: {
-					googleMapsApiKey,
-				},
-			},
-			{
-				name: "mapZoom",
-				label: "Map with zoom set to 8",
-				type: "mapCoordinates",
-				required: false,
-				disabled: false,
-				inputSettings: {
-					googleMapsApiKey,
-					zoom: 8,
-					initialCenter: { lat: 40.7127753, lng: -74.0059728 },
-				},
-			},
-			{
-				name: "mapWithInitalPosition",
-				label: "Map with an inital map position set",
-				type: "mapCoordinates",
-				required: false,
-				disabled: false,
-				inputSettings: {
-					googleMapsApiKey,
-					initialCenter: { lat: 19.3884403, lng: -99.1747252 },
-				},
-			},
-			{
-				name: "mapDisabled",
-				label: "Map disabled",
-				type: "mapCoordinates",
-				required: false,
-				disabled: true,
-				inputSettings: {
-					googleMapsApiKey,
-				},
-			},
-		],
-		[googleMapsApiKey],
-	);
 
 	return (
 		<>
@@ -169,15 +158,4 @@ export const KitchenSink = ({
 			/>
 		</>
 	);
-};
-
-KitchenSink.args = {
-	googleMapsApiKey: "",
-};
-
-KitchenSink.argTypes = {
-	googleMapsApiKey: {
-		name: "Google Maps API Key",
-		description: "Provide your own Google Maps / Google Cloud API key. There is no committed default key.",
-	},
 };
