@@ -254,6 +254,7 @@ function FormFieldTextEditorUnmemo({
 				<CodeView>
 					<MonacoCodeEditor
 						id={id}
+						aria-labelledby={fieldName ? `${fieldName}-label` : undefined}
 						value={value}
 						onChange={onChange}
 						disabled={disabled}

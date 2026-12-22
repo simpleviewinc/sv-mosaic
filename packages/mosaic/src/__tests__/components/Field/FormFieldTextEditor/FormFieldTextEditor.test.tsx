@@ -13,6 +13,24 @@ import { getAriaKeyShortcuts } from "@root/components/Field/FormFieldTextEditor/
 import Label from "@root/components/FieldWrapper/Label";
 import testIds from "@root/utils/testIds";
 
+/**
+ * Monaco types into a `textarea.inputarea` (Firefox, Safari) or, where the
+ * browser supports EditContext (Chrome, Edge), into `div.native-edit-context`
+ * next to an inert, aria-hidden `textarea.ime-text-area`.
+ */
+const monacoMock = vi.hoisted(() => ({
+	domMode: "textarea" as "textarea" | "editContext",
+	configListeners: new Set<() => void>(),
+}));
+
+function fireMonacoConfigChange() {
+	document.querySelectorAll(".native-edit-context, textarea.inputarea").forEach(input => {
+		input.setAttribute("aria-label", "Editor content");
+	});
+
+	monacoMock.configListeners.forEach(listener => listener());
+}
+
 vi.mock("@monaco-editor/react", () => {
 	const FakeEditor = vi.fn(props => {
 		const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -29,6 +47,11 @@ vi.mock("@monaco-editor/react", () => {
 					setEOL: () => undefined,
 				}),
 				updateOptions: () => undefined,
+				onDidChangeConfiguration: (listener: () => void) => {
+					monacoMock.configListeners.add(listener);
+
+					return { dispose: () => monacoMock.configListeners.delete(listener) };
+				},
 			}, {
 				editor: {
 					EndOfLineSequence: { LF: 0 },
@@ -41,10 +64,28 @@ vi.mock("@monaco-editor/react", () => {
 
 		return (
 			<div ref={wrapperRef}>
-				<textarea
-					onChange={e => props.onChange?.(e.target.value)}
-					value={props.value}
-				/>
+				{monacoMock.domMode === "editContext" ? (
+					<>
+						<div
+							className="native-edit-context"
+							role="textbox"
+							aria-multiline="true"
+							aria-roledescription="editor"
+							aria-label="Editor content"
+							tabIndex={0}
+						/>
+						<textarea className="ime-text-area" readOnly tabIndex={-1} aria-hidden="true" />
+					</>
+				) : (
+					<textarea
+						className="inputarea"
+						role="textbox"
+						aria-roledescription="editor"
+						aria-label="Editor content"
+						onChange={e => props.onChange?.(e.target.value)}
+						value={props.value}
+					/>
+				)}
 			</div>
 		);
 	});
@@ -141,28 +182,134 @@ describe(__dirname, () => {
 		await waitFor(() => expect(screen.getByTestId(testIds.TEXT_EDITOR_CANVAS)).toHaveFocus());
 	});
 
-	it("should apply the same field id to the code editor textarea", async () => {
-		const id = "textEditor-input";
-		const user = userEvent.setup();
+	describe.each([
+		{ domMode: "textarea" as const, inputSelector: "textarea.inputarea" },
+		{ domMode: "editContext" as const, inputSelector: ".native-edit-context" },
+	])("source view with Monaco $domMode input", ({ domMode, inputSelector }) => {
+		beforeEach(() => {
+			monacoMock.domMode = domMode;
+		});
 
-		await act(async () => render(
-			<>
-				<Label name="textEditor" as="label">Text Editor</Label>
-				<FormFieldTestType
-					Component={FormFieldTextEditor}
-					fieldDef={defaultFieldDef}
-					id={id}
-					onChange={vi.fn()}
-					value="<p>Test</p>"
-				/>
-			</>,
-		));
+		afterEach(() => {
+			monacoMock.domMode = "textarea";
+		});
 
-		await user.click(screen.getByRole("button", { name: "Source" }));
+		async function renderSourceView({ hideLabel = false, disabled = false } = {}) {
+			const user = userEvent.setup();
 
-		const codeEditor = await screen.findByRole("textbox", { name: "Text Editor" });
+			await act(async () => render(
+				<>
+					{!hideLabel && <Label name="textEditor" as="label">Text Editor</Label>}
+					<FormFieldTestType
+						Component={FormFieldTextEditor}
+						fieldDef={defaultFieldDef}
+						disabled={disabled}
+						id="textEditor-input"
+						onChange={vi.fn()}
+						value="<p>Test</p>"
+					/>
+				</>,
+			));
 
-		expect(codeEditor).toHaveAttribute("id", id);
+			await user.click(screen.getByRole("button", { name: "Source" }));
+
+			const input = await waitFor(() => {
+				const el = document.querySelector<HTMLElement>(inputSelector);
+				expect(el).toBeInTheDocument();
+
+				return el as HTMLElement;
+			});
+
+			return { user, input };
+		}
+
+		it("should name the input Monaco types into from the visible label", async () => {
+			const { input } = await renderSourceView();
+
+			await waitFor(() => expect(input).toHaveAccessibleName("Text Editor"));
+			expect(input).toHaveAttribute("id", "textEditor-input");
+			expect(input).toHaveAttribute("aria-labelledby", "textEditor-label");
+			expect(input).not.toHaveAttribute("aria-label");
+			expect(screen.getByRole("textbox", { name: "Text Editor" })).toBe(input);
+		});
+
+		it("should focus the input Monaco types into when the label is clicked", async () => {
+			const { user, input } = await renderSourceView();
+
+			await user.click(screen.getByTestId(`${testIds.FORM_FIELD_LABEL}:textEditor`));
+
+			await waitFor(() => expect(input).toHaveFocus());
+		});
+
+		it("should keep the field id off any other Monaco element", async () => {
+			const { input } = await renderSourceView();
+
+			await waitFor(() => expect(input).toHaveAttribute("id", "textEditor-input"));
+			expect(document.querySelectorAll("#textEditor-input")).toHaveLength(1);
+		});
+
+		it("should remove Monaco's default aria-label again after a configuration change", async () => {
+			const { input } = await renderSourceView();
+
+			await waitFor(() => expect(input).not.toHaveAttribute("aria-label"));
+			act(() => fireMonacoConfigChange());
+
+			await waitFor(() => expect(input).not.toHaveAttribute("aria-label"));
+			expect(input).toHaveAccessibleName("Text Editor");
+		});
+
+		it("should keep Monaco's default name when the field label is not rendered", async () => {
+			const { input } = await renderSourceView({ hideLabel: true });
+
+			await waitFor(() => expect(input).toHaveAttribute("id", "textEditor-input"));
+			expect(input).toHaveAccessibleName("Editor content");
+		});
+
+		it("should keep the visible label name for a disabled editor", async () => {
+			const { input } = await renderSourceView({ disabled: true });
+
+			await waitFor(() => expect(input).toHaveAccessibleName("Text Editor"));
+		});
+
+		it("should focus each source editor from its own label when multiple editors are present", async () => {
+			const user = userEvent.setup();
+
+			await act(async () => render(
+				<>
+					<Label name="description" as="label">Description</Label>
+					<FormFieldTestType
+						Component={FormFieldTextEditor}
+						fieldDef={{ ...defaultFieldDef, name: "description", label: "Description" }}
+						id="description-input"
+						onChange={vi.fn()}
+						value="<p>One</p>"
+					/>
+					<Label name="summary" as="label">Summary</Label>
+					<FormFieldTestType
+						Component={FormFieldTextEditor}
+						fieldDef={{ ...defaultFieldDef, name: "summary", label: "Summary" }}
+						id="summary-input"
+						onChange={vi.fn()}
+						value="<p>Two</p>"
+					/>
+				</>,
+			));
+
+			for (const source of screen.getAllByRole("button", { name: "Source" })) {
+				await user.click(source);
+			}
+
+			const description = await screen.findByRole("textbox", { name: "Description" });
+			const summary = await screen.findByRole("textbox", { name: "Summary" });
+			expect(description).toHaveAttribute("id", "description-input");
+			expect(summary).toHaveAttribute("id", "summary-input");
+
+			await user.click(screen.getByTestId(`${testIds.FORM_FIELD_LABEL}:description`));
+			await waitFor(() => expect(description).toHaveFocus());
+
+			await user.click(screen.getByTestId(`${testIds.FORM_FIELD_LABEL}:summary`));
+			await waitFor(() => expect(summary).toHaveFocus());
+		});
 	});
 
 	it("should keep the accessible name for a disabled editor via the visible label", async () => {
