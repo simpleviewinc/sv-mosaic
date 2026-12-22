@@ -31,6 +31,8 @@ function FormFieldTextEditorUnmemo({
 	fieldDef: {
 		inputSettings: providedInputSettings = {},
 		name: fieldName,
+		label,
+		hideLabel,
 	},
 	disabled,
 	skeleton,
@@ -254,6 +256,7 @@ function FormFieldTextEditorUnmemo({
 				<CodeView>
 					<MonacoCodeEditor
 						id={id}
+						aria-labelledby={fieldName && label?.trim() && !hideLabel ? `${fieldName}-label` : undefined}
 						value={value}
 						onChange={onChange}
 						disabled={disabled}

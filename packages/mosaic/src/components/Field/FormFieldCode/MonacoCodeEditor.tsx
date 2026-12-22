@@ -9,6 +9,53 @@ import type { MonacoCodeEditorProps } from "./FormFieldCodeTypes";
 const verticalPadding = 8;
 const scrollbarBuffer = 12;
 
+type InputAttributes = Pick<MonacoCodeEditorProps, "id" | "aria-labelledby">;
+
+/**
+ * With EditContext (Chrome, Edge) Monaco types into `.native-edit-context`
+ * and its textarea is an inert, aria-hidden IME helper. Otherwise the
+ * textarea is the input.
+ */
+const getInputElement = (domNode: HTMLElement): HTMLElement | null =>
+	domNode.querySelector<HTMLElement>(".native-edit-context") ?? domNode.querySelector("textarea");
+
+const defaultMonacoAriaLabel = "Editor content";
+
+/** The aria-label Monaco last set on each input, restored when the label goes away. */
+const monacoAriaLabels = new WeakMap<HTMLElement, string>();
+
+const applyInputAttributes = (editor: Monaco.editor.IStandaloneCodeEditor, { id, "aria-labelledby": labelledBy }: InputAttributes) => {
+	const domNode = editor.getDomNode();
+	const input = domNode && getInputElement(domNode);
+
+	if (!input) {
+		return;
+	}
+
+	if (id) {
+		input.id = id;
+	} else {
+		input.removeAttribute("id");
+	}
+
+	if (labelledBy && input.ownerDocument.getElementById(labelledBy)) {
+		const monacoAriaLabel = input.getAttribute("aria-label");
+
+		if (monacoAriaLabel) {
+			monacoAriaLabels.set(input, monacoAriaLabel);
+		}
+
+		input.setAttribute("aria-labelledby", labelledBy);
+		input.removeAttribute("aria-label");
+	} else {
+		input.removeAttribute("aria-labelledby");
+
+		if (!input.hasAttribute("aria-label")) {
+			input.setAttribute("aria-label", monacoAriaLabels.get(input) ?? defaultMonacoAriaLabel);
+		}
+	}
+};
+
 const MonacoCodeEditor = ({
 	theme = "light",
 	language,
@@ -17,27 +64,15 @@ const MonacoCodeEditor = ({
 	monacoOptions = {},
 	disabled,
 	id,
+	"aria-labelledby": ariaLabelledBy,
 	value,
 	onChange,
 	...props
 }: MonacoCodeEditorProps): ReactElement => {
 	const editorRef = useRef<null | { editor: Monaco.editor.IStandaloneCodeEditor; monaco: typeof Monaco }>(null);
-
-	const applyTextareaId = useCallback((editor: Monaco.editor.IStandaloneCodeEditor, nextId?: string) => {
-		const textarea = editor.getDomNode()?.querySelector("textarea");
-
-		if (!textarea) {
-			return;
-		}
-
-		if (nextId) {
-			textarea.id = nextId;
-			// Drop Monaco's default "Editor content" aria-label so <label htmlFor> can name the control.
-			textarea.removeAttribute("aria-label");
-		} else {
-			textarea.removeAttribute("id");
-		}
-	}, []);
+	const inputAttributesRef = useRef<InputAttributes>({ id, "aria-labelledby": ariaLabelledBy });
+	inputAttributesRef.current = { id, "aria-labelledby": ariaLabelledBy };
+	const configListenerRef = useRef<null | Monaco.IDisposable>(null);
 	const providedHeight = "height" in props ? props.height : 300;
 	const minHeight = "minHeight" in props ? props.minHeight : 200;
 	const maxHeight = "maxHeight" in props ? props.maxHeight : Infinity;
@@ -112,9 +147,18 @@ const MonacoCodeEditor = ({
 		}
 	}, []);
 
+	const listenForConfigChanges = useCallback((editor: Monaco.editor.IStandaloneCodeEditor) => {
+		configListenerRef.current?.dispose();
+		// Monaco restores its aria-label while handling an options change, so re-apply once it is done.
+		configListenerRef.current = editor.onDidChangeConfiguration(() => {
+			queueMicrotask(() => applyInputAttributes(editor, inputAttributesRef.current));
+		});
+	}, []);
+
 	const handleEditorMount = useCallback((editor: Monaco.editor.IStandaloneCodeEditor, monaco: typeof Monaco) => {
 		editorRef.current = { editor, monaco };
-		applyTextareaId(editor, id);
+		applyInputAttributes(editor, inputAttributesRef.current);
+		listenForConfigChanges(editor);
 
 		if (onMount) {
 			onMount(editor, monaco);
@@ -127,7 +171,7 @@ const MonacoCodeEditor = ({
 
 		setTheme(theme);
 		setLanguage(language);
-	}, [applyTextareaId, id, onMount, setTheme, theme, setLanguage, language]);
+	}, [listenForConfigChanges, onMount, setTheme, theme, setLanguage, language]);
 
 	useEffect(() => setTheme(theme), [setTheme, theme]);
 	useEffect(() => setLanguage(language), [setLanguage, language]);
@@ -137,8 +181,20 @@ const MonacoCodeEditor = ({
 			return;
 		}
 
-		applyTextareaId(editorRef.current.editor, id);
-	}, [applyTextareaId, height, id, options]);
+		applyInputAttributes(editorRef.current.editor, { id, "aria-labelledby": ariaLabelledBy });
+	}, [ariaLabelledBy, height, id, options]);
+
+	// StrictMode replays effects on a mounted editor, so register again after the replayed cleanup.
+	useEffect(() => {
+		if (editorRef.current && !configListenerRef.current) {
+			listenForConfigChanges(editorRef.current.editor);
+		}
+
+		return () => {
+			configListenerRef.current?.dispose();
+			configListenerRef.current = null;
+		};
+	}, [listenForConfigChanges]);
 
 	return (
 		<Editor

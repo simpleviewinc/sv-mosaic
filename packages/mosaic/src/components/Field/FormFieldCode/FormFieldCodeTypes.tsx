@@ -131,10 +131,18 @@ export type CodeFieldInputSettings = {
  */
 export type MonacoCodeEditorProps = CodeFieldInputSettings & {
 	/**
-	 * Optional id applied to Monaco's focusable textarea so a form field
+	 * Optional id applied to the element Monaco types into so a form field
 	 * `<label htmlFor>` can associate with and focus the editor.
 	 */
 	id?: string;
+
+	/**
+	 * Id of a visible element with text that names the editor. While that
+	 * element is in the document it is set as `aria-labelledby` on the element
+	 * Monaco types into and Monaco's "Editor content" `aria-label` is removed.
+	 * Otherwise Monaco's `aria-label` is kept or restored.
+	 */
+	"aria-labelledby"?: string;
 
 	/**
 	 * Whether the editor is disabled and non-interactive.
