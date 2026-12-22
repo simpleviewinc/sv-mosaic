@@ -133,7 +133,7 @@ const Label = (props: LabelProps): ReactElement => {
 						}
 
 						// Native htmlFor already focuses INPUT/SELECT/TEXTAREA/BUTTON.
-						// TipTap's contenteditable is not labelable, so force focus there only.
+						// TipTap's contenteditable and Monaco's EditContext div are not labelable, so force focus there only.
 						const isNativeControl = /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName);
 						if (!isNativeControl) {
 							el.focus();

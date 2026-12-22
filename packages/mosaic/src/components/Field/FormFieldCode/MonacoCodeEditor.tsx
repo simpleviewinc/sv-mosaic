@@ -19,19 +19,18 @@ type InputAttributes = Pick<MonacoCodeEditorProps, "id" | "aria-labelledby">;
 const getInputElement = (domNode: HTMLElement): HTMLElement | null =>
 	domNode.querySelector<HTMLElement>(".native-edit-context") ?? domNode.querySelector("textarea");
 
+const defaultMonacoAriaLabel = "Editor content";
+
+/** The aria-label Monaco last set on each input, restored when the label goes away. */
+const monacoAriaLabels = new WeakMap<HTMLElement, string>();
+
 const applyInputAttributes = (editor: Monaco.editor.IStandaloneCodeEditor, { id, "aria-labelledby": labelledBy }: InputAttributes) => {
 	const domNode = editor.getDomNode();
 	const input = domNode && getInputElement(domNode);
 
-	if (!domNode || !input) {
+	if (!input) {
 		return;
 	}
-
-	domNode.querySelectorAll(".native-edit-context, textarea").forEach(el => {
-		if (el !== input && id && el.id === id) {
-			el.removeAttribute("id");
-		}
-	});
 
 	if (id) {
 		input.id = id;
@@ -39,15 +38,21 @@ const applyInputAttributes = (editor: Monaco.editor.IStandaloneCodeEditor, { id,
 		input.removeAttribute("id");
 	}
 
-	if (labelledBy) {
+	if (labelledBy && input.ownerDocument.getElementById(labelledBy)) {
+		const monacoAriaLabel = input.getAttribute("aria-label");
+
+		if (monacoAriaLabel) {
+			monacoAriaLabels.set(input, monacoAriaLabel);
+		}
+
 		input.setAttribute("aria-labelledby", labelledBy);
+		input.removeAttribute("aria-label");
 	} else {
 		input.removeAttribute("aria-labelledby");
-	}
 
-	// Keep Monaco's "Editor content" name as a fallback when the label is not rendered.
-	if (labelledBy && input.ownerDocument.getElementById(labelledBy)) {
-		input.removeAttribute("aria-label");
+		if (!input.hasAttribute("aria-label")) {
+			input.setAttribute("aria-label", monacoAriaLabels.get(input) ?? defaultMonacoAriaLabel);
+		}
 	}
 };
 
@@ -142,15 +147,18 @@ const MonacoCodeEditor = ({
 		}
 	}, []);
 
-	const handleEditorMount = useCallback((editor: Monaco.editor.IStandaloneCodeEditor, monaco: typeof Monaco) => {
-		editorRef.current = { editor, monaco };
-		applyInputAttributes(editor, inputAttributesRef.current);
-
+	const listenForConfigChanges = useCallback((editor: Monaco.editor.IStandaloneCodeEditor) => {
 		configListenerRef.current?.dispose();
 		// Monaco restores its aria-label while handling an options change, so re-apply once it is done.
 		configListenerRef.current = editor.onDidChangeConfiguration(() => {
 			queueMicrotask(() => applyInputAttributes(editor, inputAttributesRef.current));
 		});
+	}, []);
+
+	const handleEditorMount = useCallback((editor: Monaco.editor.IStandaloneCodeEditor, monaco: typeof Monaco) => {
+		editorRef.current = { editor, monaco };
+		applyInputAttributes(editor, inputAttributesRef.current);
+		listenForConfigChanges(editor);
 
 		if (onMount) {
 			onMount(editor, monaco);
@@ -163,7 +171,7 @@ const MonacoCodeEditor = ({
 
 		setTheme(theme);
 		setLanguage(language);
-	}, [onMount, setTheme, theme, setLanguage, language]);
+	}, [listenForConfigChanges, onMount, setTheme, theme, setLanguage, language]);
 
 	useEffect(() => setTheme(theme), [setTheme, theme]);
 	useEffect(() => setLanguage(language), [setLanguage, language]);
@@ -176,7 +184,17 @@ const MonacoCodeEditor = ({
 		applyInputAttributes(editorRef.current.editor, { id, "aria-labelledby": ariaLabelledBy });
 	}, [ariaLabelledBy, height, id, options]);
 
-	useEffect(() => () => configListenerRef.current?.dispose(), []);
+	// StrictMode replays effects on a mounted editor, so register again after the replayed cleanup.
+	useEffect(() => {
+		if (editorRef.current && !configListenerRef.current) {
+			listenForConfigChanges(editorRef.current.editor);
+		}
+
+		return () => {
+			configListenerRef.current?.dispose();
+			configListenerRef.current = null;
+		};
+	}, [listenForConfigChanges]);
 
 	return (
 		<Editor

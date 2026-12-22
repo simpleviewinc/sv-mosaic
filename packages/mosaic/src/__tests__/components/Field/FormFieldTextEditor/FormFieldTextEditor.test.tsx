@@ -34,11 +34,15 @@ function fireMonacoConfigChange() {
 vi.mock("@monaco-editor/react", () => {
 	const FakeEditor = vi.fn(props => {
 		const wrapperRef = React.useRef<HTMLDivElement>(null);
+		const mountedRef = React.useRef(false);
 
 		React.useEffect(() => {
-			if (!props.onMount || !wrapperRef.current) {
+			// Like a real Monaco instance, mount once even when StrictMode replays effects.
+			if (!props.onMount || !wrapperRef.current || mountedRef.current) {
 				return;
 			}
+
+			mountedRef.current = true;
 
 			props.onMount({
 				getDomNode: () => wrapperRef.current,
@@ -213,14 +217,16 @@ describe(__dirname, () => {
 
 			await user.click(screen.getByRole("button", { name: "Source" }));
 
-			const input = await waitFor(() => {
+			return { user, input: await findInput() };
+		}
+
+		function findInput() {
+			return waitFor(() => {
 				const el = document.querySelector<HTMLElement>(inputSelector);
 				expect(el).toBeInTheDocument();
 
 				return el as HTMLElement;
 			});
-
-			return { user, input };
 		}
 
 		it("should name the input Monaco types into from the visible label", async () => {
@@ -263,6 +269,90 @@ describe(__dirname, () => {
 
 			await waitFor(() => expect(input).toHaveAttribute("id", "textEditor-input"));
 			expect(input).toHaveAccessibleName("Editor content");
+		});
+
+		it.each([
+			{ name: "a character limit", labelProps: { limit: [4, 10] as [number, number] } },
+			{ name: "instruction text", labelProps: { instructionText: "Use HTML" } },
+			{ name: "instruction text on a required field", labelProps: { instructionText: "Use HTML", required: true } },
+		])("should keep Monaco's name when the field has no label text but has $name", async ({ labelProps }) => {
+			const user = userEvent.setup();
+
+			await act(async () => render(
+				<>
+					<Label name="textEditor" as="label" {...labelProps} />
+					<FormFieldTestType
+						Component={FormFieldTextEditor}
+						fieldDef={{ ...defaultFieldDef, label: "" }}
+						id="textEditor-input"
+						onChange={vi.fn()}
+						value="<p>Test</p>"
+					/>
+				</>,
+			));
+
+			expect(document.getElementById("textEditor-label")).toBeInTheDocument();
+			await user.click(screen.getByRole("button", { name: "Source" }));
+			const input = await findInput();
+
+			await waitFor(() => expect(input).toHaveAttribute("id", "textEditor-input"));
+			expect(input).not.toHaveAttribute("aria-labelledby");
+			expect(input).toHaveAccessibleName("Editor content");
+		});
+
+		it("should restore Monaco's name when the label is hidden while Source view is open", async () => {
+			const user = userEvent.setup();
+			const SourceField = ({ showLabel }: { showLabel: boolean }) => (
+				<>
+					{showLabel && <Label name="textEditor" as="label">Text Editor</Label>}
+					<FormFieldTestType
+						Component={FormFieldTextEditor}
+						fieldDef={{ ...defaultFieldDef, hideLabel: !showLabel }}
+						id="textEditor-input"
+						onChange={vi.fn()}
+						value="<p>Test</p>"
+					/>
+				</>
+			);
+
+			const { rerender } = await act(async () => render(<SourceField showLabel />));
+			await user.click(screen.getByRole("button", { name: "Source" }));
+			const input = await findInput();
+			await waitFor(() => expect(input).toHaveAccessibleName("Text Editor"));
+
+			await act(async () => rerender(<SourceField showLabel={false} />));
+			expect(input).not.toHaveAttribute("aria-labelledby");
+			expect(input).toHaveAccessibleName("Editor content");
+
+			await act(async () => rerender(<SourceField showLabel />));
+			expect(input).toHaveAttribute("aria-labelledby", "textEditor-label");
+			expect(input).toHaveAccessibleName("Text Editor");
+		});
+
+		it("should still remove Monaco's aria-label after a configuration change under StrictMode", async () => {
+			const user = userEvent.setup();
+
+			await act(async () => render(
+				<React.StrictMode>
+					<Label name="textEditor" as="label">Text Editor</Label>
+					<FormFieldTestType
+						Component={FormFieldTextEditor}
+						fieldDef={defaultFieldDef}
+						id="textEditor-input"
+						onChange={vi.fn()}
+						value="<p>Test</p>"
+					/>
+				</React.StrictMode>,
+			));
+
+			await user.click(screen.getByRole("button", { name: "Source" }));
+			const input = await findInput();
+			await waitFor(() => expect(input).not.toHaveAttribute("aria-label"));
+
+			act(() => fireMonacoConfigChange());
+
+			await waitFor(() => expect(input).not.toHaveAttribute("aria-label"));
+			expect(input).toHaveAccessibleName("Text Editor");
 		});
 
 		it("should keep the visible label name for a disabled editor", async () => {

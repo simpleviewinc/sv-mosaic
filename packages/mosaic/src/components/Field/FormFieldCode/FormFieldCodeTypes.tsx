@@ -137,9 +137,10 @@ export type MonacoCodeEditorProps = CodeFieldInputSettings & {
 	id?: string;
 
 	/**
-	 * Id of the element that names the editor, set as `aria-labelledby` on
-	 * the element Monaco types into. While that element is in the document,
-	 * Monaco's default "Editor content" `aria-label` is removed.
+	 * Id of a visible element with text that names the editor. While that
+	 * element is in the document it is set as `aria-labelledby` on the element
+	 * Monaco types into and Monaco's "Editor content" `aria-label` is removed.
+	 * Otherwise Monaco's `aria-label` is kept or restored.
 	 */
 	"aria-labelledby"?: string;
 
