@@ -19,9 +19,11 @@ export const Playground = ({
 	linkDescription,
 }: typeof Playground.args): ReactElement => {
 	const [open, setOpen] = useState(false);
+	const [primaryClicked, setPrimaryClicked] = useState(false);
 	const dialogDescriptionId = useId();
 
 	const handleClickOpen = () => {
+		setPrimaryClicked(false);
 		setOpen(true);
 	};
 
@@ -29,8 +31,9 @@ export const Playground = ({
 		setOpen(false);
 	};
 
+	// A blocking alert() here steals window focus in Firefox, so focus is not restored to Open Dialog.
 	const primaryAction = () => {
-		alert("The primary button was clicked");
+		setPrimaryClicked(true);
 		setOpen(false);
 	};
 
@@ -58,6 +61,7 @@ export const Playground = ({
 				label="Open Dialog"
 				muiAttrs={{ disableRipple: true }}
 			/>
+			{primaryClicked && <p>The primary button was clicked.</p>}
 			<Dialog
 				dialogTitle={dialogTitle}
 				open={open}
