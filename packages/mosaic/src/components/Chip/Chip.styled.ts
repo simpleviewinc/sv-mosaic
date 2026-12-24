@@ -115,14 +115,30 @@ export const StyledChipDelete = styled.button`
 	}
 `;
 
+/**
+ * Truncates the label on its own, so that the visually hidden text
+ * after it stays inside the chip.
+ */
+export const ChipLabelText = styled.span`
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: top;
+`;
+
+/**
+ * Not absolutely positioned on purpose: that computes to `display: block`,
+ * and NVDA in Firefox then reads the text on a separate line from the label.
+ * The negative margin cancels the 1px width.
+ */
 export const VisuallyHidden = styled.span`
-	position: absolute;
+	display: inline-block;
 	width: 1px;
 	height: 1px;
-	padding: 0;
-	margin: -1px;
+	margin-left: -1px;
 	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	vertical-align: top;
 	white-space: nowrap;
-	border: 0;
 `;

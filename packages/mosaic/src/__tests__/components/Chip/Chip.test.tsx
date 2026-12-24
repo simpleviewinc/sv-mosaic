@@ -120,6 +120,15 @@ describe(__dirname, () => {
 		expect(chip).toHaveTextContent("My Chip, selected");
 	});
 
+	it("should keep the visually hidden selected text in the inline flow, next to the label", async () => {
+		await setup({ selected: true });
+
+		const hiddenText = screen.getByText(", selected");
+		expect(hiddenText).toHaveStyle({ display: "inline-block" });
+		expect(hiddenText).not.toHaveStyle({ position: "absolute" });
+		expect(hiddenText.previousElementSibling).toHaveTextContent(/^My Chip$/);
+	});
+
 	it("should keep aria-selected and omit aria-pressed when role is option", async () => {
 		await setup({ onClick: vi.fn(), role: "option", selected: true });
 

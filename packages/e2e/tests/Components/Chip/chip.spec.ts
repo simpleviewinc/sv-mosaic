@@ -90,4 +90,31 @@ test.describe("Components - Chip - ARIA state and delete button (MOS-1920)", () 
 		await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
 		await expect(options.nth(0)).toHaveAttribute("aria-selected", "false");
 	});
+
+	test("Kitchen Sink has no horizontal scroll and keeps hidden selected text inside its chip (MOS-2188)", async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto("?id=components-chip--kitchen-sink&viewMode=story");
+		const chips = page.getByTestId("mos:Chip:root");
+		await expect(chips.first()).toBeVisible({ timeout: 15000 });
+		await page.evaluate(() => document.fonts.ready);
+
+		const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
+		}));
+		expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+
+		const contained = await chips.evaluateAll((chipEls) => chipEls.flatMap((chip) => (
+			Array.from(chip.querySelectorAll("span"))
+				.filter((span) => span.textContent === ", selected")
+				.map((span) => {
+					const inner = span.getBoundingClientRect();
+					const outer = chip.getBoundingClientRect();
+					return inner.left >= outer.left && inner.right <= outer.right &&
+						inner.top >= outer.top && inner.bottom <= outer.bottom;
+				})
+		)));
+		expect(contained.length).toBeGreaterThan(0);
+		expect(contained.every(Boolean)).toBe(true);
+	});
 });

@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import ClearIcon from "@mui/icons-material/Clear";
 
 import type { ChipsProps } from "./ChipTypes";
-import { StyledChip, StyledChipDelete, VisuallyHidden } from "./Chip.styled";
+import { ChipLabelText, StyledChip, StyledChipDelete, VisuallyHidden } from "./Chip.styled";
 import { useMosaicTranslation } from "@root/i18n";
 import testIds from "@root/utils/testIds";
 
@@ -53,7 +53,7 @@ const Chip = ({
 			)}
 			label={isDisplaySelected ? (
 				<>
-					{label}
+					<ChipLabelText>{label}</ChipLabelText>
 					<VisuallyHidden>{`, ${t("mosaic:common.selected")}`}</VisuallyHidden>
 				</>
 			) : label}
