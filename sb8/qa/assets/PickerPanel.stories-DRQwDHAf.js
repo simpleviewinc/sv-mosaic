@@ -1,0 +1,20 @@
+import{j as t}from"./jsx-runtime-D_zvdyIk.js";import{r as v}from"./index-wekxHvEx.js";import{P as k,a as h,b as P}from"./PickerPanel-DEzqPaEr.js";import{m as S}from"./options-DEOzrsxm.js";import{C as b}from"./Chip-BuInjQ1l.js";import{C}from"./StyledPopperPaper-DJgkvRN1.js";import"./TooltipIcon-C01PloGa.js";import"./createSvgIcon-Bylug1cf.js";import"./identifier-DTwONvcJ.js";import"./sizes-BeWafy6f.js";import"./generateUtilityClasses-9qetosTM.js";import"./Add-Cw1G1bK5.js";import"./PageHeader-dY-C6Lag.js";import"./styled-components.browser.esm-DDzsJbQW.js";import"./TitleWrapper-CgoP9ljU.js";import"./Button-CcdViSZ5.js";import"./createSimplePaletteValueFilter-bm0fmN_7.js";import"./useId-69YouNVI.js";import"./ButtonBase-KF-AXSLV.js";import"./mergeSlotProps-gC-aI9xF.js";import"./emotion-react.browser.esm-CNecH22r.js";import"./CircularProgress-Ceo-AcHl.js";import"./index-BMiqk0dF.js";import"./useTooltip-BTvsaUjY.js";import"./index-DzOTb6QP.js";import"./index-gSqf9uqI.js";import"./Popover-Dt_bU2ft.js";import"./useTheme-BL4qfrf4.js";import"./useMountWarning-DGOMEmaY.js";import"./createChainedFunction-BO_9K8Jh.js";import"./containerQuery-DwQ6QvMu.js";import"./ChevronLeft-Cez0IQSw.js";import"./Typography-ByjXglyy.js";import"./DisplayText-BWS-vBdr.js";import"./ButtonRow-DmGVCDuC.js";import"./testIds-B6Pox1zA.js";import"./Text-CfL2WyGr.js";import"./FormFieldText.styled-BRrZRWGn.js";import"./useFormControl-p_2RyLus.js";import"./formControlState-Dq1zat_P.js";import"./GlobalStyles-B8PFJfi-.js";import"./Spinner-BYBXBFu2.js";import"./CheckboxList-CbZORNbn.js";import"./Checkbox-B_c9ZHlJ.js";import"./SwitchBase-CKbjDE3x.js";import"./OptionField-CrCbz6Yw.js";import"./FormGroup-DxxeBiz-.js";import"./MosaicContext-Cf8QHMUu.js";import"./useMosaicTranslation-oL5qyplY.js";import"./Clear-Bz5yCvUh.js";const Pe={title:"Components/PickerPanel"},o=({title:a,optionsSubtitle:p,activeSubtitle:l})=>{const[m,c]=v.useState([]),s=e=>{c(u=>u.filter(d=>d.value!==e.value))};return t.jsx("div",{style:{height:"80vh"},children:t.jsx(k,{title:a,optionsSubtitle:p,options:S,onSave:e=>alert(`Save checked: ${JSON.stringify(e)}`),onCancel:()=>alert("Cancel"),activePanel:t.jsxs(h,{children:[l&&t.jsx(P,{children:"Checked Options"}),t.jsx(C,{$align:"start",$gap:[3],children:m.map(e=>t.jsx(b,{label:e.label,onDelete:()=>s(e)},e.value))})]}),onLoadMore:()=>alert("Load more options"),onCreateNew:e=>alert(`Create new option for "${e}"`)})})};o.args={title:"Picker panel",optionsSubtitle:"Available Options",activeSubtitle:"Checked Options"};o.argTypes={title:{name:"Title"},optionsSubtitle:{name:"Options Subtitle"},activeSubtitle:{name:"Active Options Subtitle"}};var i,r,n;o.parameters={...o.parameters,docs:{...(i=o.parameters)==null?void 0:i.docs,source:{originalSource:`({
+  title,
+  optionsSubtitle,
+  activeSubtitle
+}: typeof Playground.args): ReactElement => {
+  const [checked, setChecked] = React.useState<MosaicLabelValue[]>([]);
+  const onOptionRemove = (option: MosaicLabelValue) => {
+    setChecked(checked => checked.filter(item => item.value !== option.value));
+  };
+  return <div style={{
+    height: "80vh"
+  }}>
+            <PickerPanel title={title} optionsSubtitle={optionsSubtitle} options={mockOptions} onSave={checked => alert(\`Save checked: \${JSON.stringify(checked)}\`)} onCancel={() => alert("Cancel")} activePanel={<PickerPanelActive>
+                        {activeSubtitle && <PickerPanelSubtitle>Checked Options</PickerPanelSubtitle>}
+                        <Column $align="start" $gap={[3]}>
+                            {checked.map(option => <Chip key={option.value} label={option.label} onDelete={() => onOptionRemove(option)} />)}
+                        </Column>
+                    </PickerPanelActive>} onLoadMore={() => alert("Load more options")} onCreateNew={value => alert(\`Create new option for "\${value}"\`)} />
+        </div>;
+}`,...(n=(r=o.parameters)==null?void 0:r.docs)==null?void 0:n.source}}};const Se=["Playground"];export{o as Playground,Se as __namedExportsOrder,Pe as default};
